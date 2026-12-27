@@ -1,0 +1,15 @@
+[
+{"ID": "astronomical", "Name": "Astronomical", "Keeps": "the turning sky", "Object": "the-metropolitan-museum-91-1-535a-h"},
+{"ID": "solar", "Name": "Solar", "Keeps": "a shadow of the sun", "Object": "the-metropolitan-museum-03-21-8"},
+{"ID": "flow", "Name": "Flow", "Keeps": "running water or sand", "Object": "the-metropolitan-museum-12-23-1"},
+{"ID": "combustion", "Name": "Combustion", "Keeps": "a slow, even burning", "Object": "museum-of-the-history-o-chinese-incense-burner"},
+{"ID": "early-mechanical", "Name": "Early mechanical", "Keeps": "a foliot or a plain balance", "Object": "the-metropolitan-museum-29-52-7"},
+{"ID": "pendulum", "Name": "Pendulum", "Keeps": "a swinging pendulum", "Object": "the-metropolitan-museum-1999-48-2"},
+{"ID": "spring-driven", "Name": "Spring-driven", "Keeps": "a balance and its spring", "Object": "the-metropolitan-museum-52-62a-d"},
+{"ID": "electric", "Name": "Electric", "Keeps": "a pendulum or a fork", "Object": "royal-observatory-green-shepherd-gate-clock"},
+{"ID": "public-signals", "Name": "Public signals", "Keeps": "a better clock elsewhere"},
+{"ID": "quartz", "Name": "Quartz", "Keeps": "a crystal of quartz", "Object": "deutsches-uhrenmuseum-seiko-astron-quartz-wristwatch"},
+{"ID": "atomic", "Name": "Atomic", "Keeps": "atoms and microwaves", "Object": "science-museum-london-npl-caesium-clock-mk-1"},
+{"ID": "optical", "Name": "Optical", "Keeps": "atoms and light", "Object": "jila-strontium-lattice-clock"},
+{"ID": "emerging-research", "Name": "Emerging research", "Keeps": "a nucleus or a pulsar"}
+]

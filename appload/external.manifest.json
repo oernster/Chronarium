@@ -1,0 +1,8 @@
+{
+  "id": "chronarium",
+  "name": "Chronarium",
+  "description": "A museum of timekeeping: clocks and watches from open collections, how they work, who made them and when, with a laboratory of pendulums, gears and quartz.",
+  "application": "chronarium",
+  "qtfb": true,
+  "supportsRotation": true
+}
