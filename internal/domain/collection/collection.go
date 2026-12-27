@@ -63,6 +63,7 @@ type Object struct {
 	Materials, Size              string
 	Museum, Number               string
 	Family, Kind, Region         string
+	Country                      string // the code of the one it was made in; empty where none is recorded
 	Year                         int
 	Dated                        bool
 	Is                           string // what the record says it is, as "original"
@@ -120,6 +121,11 @@ func (a *Atlas) OfNoKind(family string) []*Object {
 // By are the objects a person made.
 func (a *Atlas) By(person string) []*Object {
 	return a.Objects.Where(func(o *Object) bool { return slices.Contains(o.Makers, person) })
+}
+
+// MadeIn are the objects made in the country of a code; for no code those of no known country.
+func (a *Atlas) MadeIn(country string) []*Object {
+	return a.Objects.Where(func(o *Object) bool { return o.Country == country })
 }
 
 // KindsOf are the kinds of a family.

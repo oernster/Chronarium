@@ -24,6 +24,7 @@ const (
 	OneObject
 	SideBySide
 	PickObject // asks which object stands beside the others
+	WhereMade  // on maps, with a list beside them
 	collectionViews
 )
 
@@ -43,6 +44,10 @@ type CollectionAt struct {
 	// another is being picked for.
 	Beside [MostBeside]string
 	Place  int
+	// Land is the code of the country whose objects are beside the maps; OffMap says that those
+	// on no map are. With neither the countries are.
+	Land   string
+	OffMap bool
 }
 
 // with is at gone to the page from is on: what that page does not show stays as the reader
@@ -64,6 +69,8 @@ func (at CollectionAt) with(from CollectionAt) CollectionAt {
 		}
 	case Choosing:
 		at.Choice = from.Choice
+	case WhereMade:
+		at.Land, at.OffMap = from.Land, from.OffMap
 	}
 	return at
 }
@@ -113,6 +120,7 @@ func (t collectionTopic) Mend(p *Page) {
 	at, d := &p.Collection, t.Desk.Collection
 	bad := at.View < 0 || at.View >= collectionViews
 	t.mendBeside(at)
+	t.mendWhere(at)
 	if bad || at.View == OneFamily && d.Families.One(at.Family) == nil || at.View == OneKind && d.Kinds.One(at.Kind) == nil || at.View == OneObject && d.Objects.One(at.Object) == nil {
 		at.View = Families
 	}
@@ -188,7 +196,7 @@ func (t collectionTopic) Entries() (all []atlas.Findable[Page]) {
 			})
 		}
 	}
-	return append(all, t.objectEntries()...)
+	return append(append(all, t.landEntries()...), t.objectEntries()...)
 }
 
 func (t collectionTopic) Behind() (heading string, words []string) {
@@ -229,13 +237,12 @@ func (t collectionTopic) Behind() (heading string, words []string) {
 	words = append([]string{
 		fmt.Sprintf("The %d families go by what keeps the time. They, the parts of the world and the kind each object is put under were set for this app from what the sources say. The %d kinds of clock stand each in one family. What drives a kind and what keeps its time are shown only where a source says so.", len(of.Families.All()), len(of.Kinds.All())),
 	}, credits.Sources(ofKinds)...)
-	return Collection.String(), append(words,
+	return Collection.String(), append(append(words,
 		fmt.Sprintf("The name, maker, date, place, materials and size of each of the %d objects are as the record of its museum has them. What a record leaves out is said to be not known. The museums: %s.", len(of.Objects.All()), strings.Join(museums, "; ")),
 		fmt.Sprintf("Objects stand by the first year their date gives; one dated by a century stands at the start of the part it names. %d have no date in their record and stand last. The records of %d do not tell which kind they are: those stand in their family alone.", undated, kindless),
 		"The words told of an object are whole sentences of its museum or of whoever published its photograph: "+credits.Line(ofObjects)+".",
 		fmt.Sprintf("Photographs are held of %d of the objects. Each is credited on its object's page. %d kinds with no object here have a photograph of their own, credited on the kind's page; a kind with neither is drawn for this app from the words on its page. Their licences: %s.", pictured, own, strings.Join(free, ", ")),
-		"Everything here was read on "+ReadOn+".",
-	)
+	), append(t.whereBehind(), "Everything here was read on "+ReadOn+".")...)
 }
 
 // family and kind are those showing.

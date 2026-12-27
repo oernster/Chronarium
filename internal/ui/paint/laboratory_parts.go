@@ -26,6 +26,7 @@ const (
 	HalveTo    // so many halvings
 	ShareArbor // 0 for one arbor, 1 for two
 	ResetExperiment
+	ChooseRod // a material by its number
 )
 
 type labPoint = [2]float64
@@ -134,6 +135,9 @@ func (s *sheet) grounds(of application.Grounds, at layout.LabGrounds) {
 	}
 	y = s.Para(of.Letters, image.Pt(at.X, y), at.Room, all, px, step) + more
 	s.labFoot(of.Letters, y-more-step, at.Foot)
+	if of.Granted == "" {
+		return
+	}
 	c, foot := at.Granted, s.g.End()
 	if c.Room == 0 {
 		c, foot = at.Column, at.Foot
@@ -152,11 +156,23 @@ func (s *sheet) labFoot(words string, last, foot int) {
 	}
 }
 
-// others draws the buttons to the other experiments with Reset after them.
-func (s *sheet) others(to []application.LaboratoryView) {
-	var of []atlas.Button
-	for _, v := range to {
-		of = append(of, atlas.Button{Label: v.Name(), Act: SeeExperiment, At: int(v)})
+// beside draws the buttons to the experiments before one and after it with Reset between them.
+func (s *sheet) beside(v application.LaboratoryView) {
+	const px, tip, long, half, line = atlas.LongPx, 26, 34, 22, 2
+	before, after := v.Beside()
+	at := s.g.Laboratory.Buttons
+	s.Choice(at[1], "Reset", false, ResetExperiment, 0)
+	for _, b := range []struct {
+		r   image.Rectangle
+		to  application.LaboratoryView
+		x   int // of the arrow's tip
+		way int
+	}{{at[0], before, at[0].Min.X + tip, 1}, {at[2], after, at[2].Max.X - tip, -1}} {
+		s.Card(b.r)
+		mid := b.r.Min.Y + b.r.Dy()/2
+		s.Shrunk(b.to.Name(), image.Pt(b.r.Min.X+b.r.Dx()/2, mid+screens.LabelDrop(px)), b.r.Dx()-2*(tip+long+tip), canvas.SansBold, canvas.Middle, px, atlas.AxisPx)
+		x, y, back := float64(b.x), float64(mid), float64(b.x+b.way*long)
+		s.labShape([]labPoint{{x, y}, {back, y - half}, {back, y + half}}, theme.Black, line)
+		s.Spot(b.r, SeeExperiment, int(b.to))
 	}
-	s.Pressed(s.g.Laboratory.Buttons, append(of, atlas.Button{Label: "Reset", Act: ResetExperiment})...)
 }

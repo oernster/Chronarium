@@ -12,7 +12,7 @@ func some() *Atlas {
 		[]Kind{{ID: "longcase", Family: "pendulum", Mechanisms: []string{"anchor"}}, {ID: "pulsar", Family: "atomic"}},
 		[]Object{
 			{ID: "a", Family: "pendulum", Kind: "longcase", Makers: []string{"tompion"}, Year: 1700, Dated: true},
-			{ID: "b", Family: "pendulum"},
+			{ID: "b", Family: "pendulum", Country: "FR"},
 		})
 }
 
@@ -31,6 +31,8 @@ func TestWhatBelongsTogether(t *testing.T) {
 		"a family's objects":      {ids(a.OfFamily("pendulum")), []string{"a", "b"}},
 		"a person's objects":      {ids(a.By("tompion")), []string{"a"}},
 		"a kind that has no such": {ids(a.OfKind("pulsar")), nil},
+		"what a country made":     {ids(a.MadeIn("FR")), []string{"b"}},
+		"what is of no country":   {ids(a.MadeIn("")), []string{"a"}},
 		"objects of no kind":      {ids(a.OfNoKind("pendulum")), []string{"b"}},
 	} {
 		if !slices.Equal(c.got, c.want) {

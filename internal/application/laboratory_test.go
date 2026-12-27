@@ -43,7 +43,7 @@ func TestNoneBesideAnExperiment(t *testing.T) {
 	same(t, "the page", d.Page().Laboratory.View, Pendulum)
 }
 
-// FR-070: the subject opens on a list of the four experiments with a line for each. Each opens by
+// FR-070: the subject opens on a list of the seven experiments with a line for each. Each opens by
 // its card, which another experiment's buttons do too.
 func TestTheListOfExperiments(t *testing.T) {
 	t.Parallel()
@@ -55,9 +55,9 @@ func TestTheListOfExperiments(t *testing.T) {
 		said = append(said, c.Name+" "+c.Asks)
 		d.SeeExperiment(c.View)
 		same(t, "a page leads to it", d.Inner(), true)
-		same(t, "the others", len(c.View.Others()), 3)
 	}
-	same(t, "the cards", strings.Join(said, " "), "Pendulum How long does a swing there and back take? Longitude How far wrong can a clock put a ship? Quartz divider How does a quick crystal give one pulse a second? Gears How do wheels change speed, direction and force?")
+	same(t, "the cards", strings.Join(said, " "), "Pendulum How long does a swing there and back take? Longitude How far wrong can a clock put a ship? Quartz divider How does a quick crystal give one pulse a second? Gears How do wheels change speed, direction and force? Temperature How much does a warm clock lose? Relativity What do height and speed do to a clock? Sun and stars How far is a sundial from a clock?")
+	same(t, "how many", of.Count, "7 experiments")
 	same(t, "the small drawings", fmt.Sprint(of.Swing, of.Latitude, len(of.Train.Wheels)), "30 50 4")
 	d.First()
 	same(t, "back on the list", d.Head().Title, "Laboratory")
@@ -71,10 +71,18 @@ func TestWhatAnExperimentStandsOn(t *testing.T) {
 		title, credit string
 		of            func(d desk) Grounds
 	}{
-		Pendulum:  {"Pendulum", "NASA planetary fact sheets", func(d desk) Grounds { return d.ThePendulum().Grounds }},
-		Longitude: {"A clock and longitude", "Radius of the Earth: NASA", func(d desk) Grounds { return d.TheLongitude().Grounds }},
-		Quartz:    {"Quartz divider", "Wikipedia", func(d desk) Grounds { return d.TheQuartz().Grounds }},
-		Gears:     {"Gears", "F. J. Britten, 1896", func(d desk) Grounds { return d.TheGears().Grounds }},
+		Pendulum:    {"Pendulum", "NASA planetary fact sheets", func(d desk) Grounds { return d.ThePendulum().Grounds }},
+		Longitude:   {"A clock and longitude", "Radius of the Earth: NASA", func(d desk) Grounds { return d.TheLongitude().Grounds }},
+		Quartz:      {"Quartz divider", "Wikipedia", func(d desk) Grounds { return d.TheQuartz().Grounds }},
+		Gears:       {"Gears", "F. J. Britten, 1896", func(d desk) Grounds { return d.TheGears().Grounds }},
+		Temperature: {"Temperature", "expansion of rods: Wikipedia", func(d desk) Grounds { return d.TheTemperature().Grounds }},
+		Sky:         {"Sun time and star time", "US Naval Observatory", func(d desk) Grounds { return d.TheSky().Grounds }},
+		Relativity: {"Relativity", "Gravity: the standard value", func(d desk) Grounds {
+			of := d.TheRelativity()
+			g := of.Higher.Grounds
+			g.Formulas, g.Granted = append(g.Formulas, of.Faster.Grounds.Formulas...), of.Granted
+			return g
+		}},
 	} {
 		d := on(v)
 		h, g := d.Head(), c.of(d)
@@ -121,7 +129,7 @@ func TestSettingsStay(t *testing.T) {
 // and the page says which limit it is.
 func TestTheLimits(t *testing.T) {
 	t.Parallel()
-	const far = 100
+	const far = 120
 	for v, knobs := range map[LaboratoryView][]struct {
 		knob        Knob
 		least, most string
@@ -140,6 +148,16 @@ func TestTheLimits(t *testing.T) {
 		Gears: {
 			{TeethKnob, "6", "120", func(d desk) Setting { return d.TheGears().Teeth[0] }}, {TeethKnob + 3, "6", "120", func(d desk) Setting { return d.TheGears().Teeth[3] }},
 			{WheelsKnob, "2", "4", func(d desk) Setting { return d.TheGears().Wheels }},
+		},
+		Temperature: {{RodKnob, "0.05 m", "5 m", func(d desk) Setting { return d.TheTemperature().Long }}, {WarmerKnob, "40 °C", "40 °C", func(d desk) Setting { return d.TheTemperature().Warmer }}},
+		Relativity: {
+			{HeightKnob, "1 m", "10000 m", func(d desk) Setting { return d.TheRelativity().Higher.Setting }},
+			{SpeedKnob, "1 m/s", "299792457 m/s", func(d desk) Setting { return d.TheRelativity().Faster.Setting }},
+		},
+		Sky: {
+			{DayKnob, "1", "30", func(d desk) Setting { return d.TheSky().Day }}, {MonthKnob, "January", "December", func(d desk) Setting { return d.TheSky().Month }},
+			{YearKnob, "2000", "2100", func(d desk) Setting { return d.TheSky().Year }}, {HourKnob, "0", "23", func(d desk) Setting { return d.TheSky().Hour }},
+			{MinuteKnob, "0", "55", func(d desk) Setting { return d.TheSky().Minute }}, {EastKnob, "−180°", "+180°", func(d desk) Setting { return d.TheSky().East }},
 		},
 	} {
 		d := on(v)
@@ -179,9 +197,20 @@ func TestTheSteps(t *testing.T) {
 			TeethKnob:  {func(at LaboratoryAt) int { return at.Gears.Teeth[0] }, "6 to 24 by 1, 24 to 60 by 2, 60 to 120 by 4"},
 			WheelsKnob: {func(at LaboratoryAt) int { return at.Gears.Wheels }, "2 to 4 by 1"},
 		},
+		Temperature: {
+			WarmerKnob: {func(at LaboratoryAt) int { return at.Heat.Warmer }, "-40 to -10 by 5, -10 to 10 by 1, 10 to 40 by 5"},
+			RodKnob:    {func(at LaboratoryAt) int { return at.Heat.Centimetres }, "5 to 100 by 5, 100 to 200 by 10, 200 to 500 by 50"},
+		},
+		Relativity: {
+			HeightKnob: {func(at LaboratoryAt) int { return at.Relativity.Metres }, "1 to 10 by 1, 10 to 100 by 10, 100 to 1000 by 100, 1000 to 10000 by 1000"},
+		},
+		Sky: {
+			MinuteKnob: {func(at LaboratoryAt) int { return at.Sky.Minute }, "0 to 55 by 5"},
+			EastKnob:   {func(at LaboratoryAt) int { return at.Sky.East }, "-180 to -20 by 5, -20 to 20 by 1, 20 to 180 by 5"},
+		},
 	} {
 		for k, c := range knobs {
-			const far = 100
+			const far = 120
 			d := on(v)
 			d.taps(k, -far)
 			at := c.of(d.Page().Laboratory)
@@ -224,7 +253,7 @@ func TestAStepFromBetweenTwo(t *testing.T) {
 // FR-013: each experiment is found by its name and by another.
 func TestExperimentsAreFound(t *testing.T) {
 	t.Parallel()
-	for typed, v := range map[string]LaboratoryView{"pendulum": Pendulum, "swing of a": Pendulum, "clock and long": Longitude, "crystal div": Quartz, "train of wh": Gears} {
+	for typed, v := range map[string]LaboratoryView{"pendulum": Pendulum, "swing of a": Pendulum, "clock and long": Longitude, "crystal div": Quartz, "train of wh": Gears, "temperature": Temperature, "time dil": Relativity, "equation of t": Sky} {
 		found := false
 		for _, r := range opened().Find(typed).Rows {
 			found = found || r.Name == v.Name() && r.Under == "Laboratory"
@@ -239,6 +268,7 @@ func TestAKeptExperimentsName(t *testing.T) {
 	d := opened()
 	for v, name := range map[LaboratoryView]string{
 		Pendulum: "Pendulum: 1 m, 30°, Earth", Longitude: "Longitude: +10 in a million, 30 days, 50°", Quartz: "Quartz divider: Step 5", Gears: "Gears: 12, 36, 10, 40 teeth",
+		Temperature: "Temperature: Steel, 10 °C warmer", Relativity: "Relativity: 1000 m, 3874 m/s", Sky: "Sun and stars: 3 November 2024, 12:00, 0°",
 	} {
 		d.SeeExperiment(v)
 		d.Keep()
@@ -258,6 +288,7 @@ func TestBehindTheExperiments(t *testing.T) {
 	for _, part := range []string{
 		"9.80665 m/s² for the Earth", "1.62 m/s² for the Moon", "3.73 m/s² for Mars", "6371 km", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "F. J. Britten",
 		"Pendulum (mechanics)", "Clock drift", "History of longitude", "Quartz clock", "Gear train",
+		"Thermal expansion", "Gravitational time dilation", "https://aa.usno.navy.mil/faq/GAST", "the app never asks the tablet where it is",
 	} {
 		same(t, part, strings.Contains(all, part), true)
 	}

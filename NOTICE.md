@@ -42,10 +42,21 @@ government, in the public domain there. The app names the page beside what it ga
   meaning in English before it. One object that a museum lists as an astrolabe is called a pocket
   sundial as well, which is what its photograph shows. [SOURCES.md](SOURCES.md) links each record.
 
+- **Countries:** the country an object was made in is given here where its record names one alone;
+  for a few it is from the page of its photograph. It is the country as it is today.
+
+## The map
+
+The outlines of countries are from [Natural Earth](https://www.naturalearthdata.com), in the public
+domain. They are changed in one way: Crimea is drawn as part of Ukraine.
+
 ## Laboratory
 
-The formulas are those of Wikipedia's articles Pendulum (mechanics), Quartz clock, Gear train and
-History of longitude. The pull of gravity on each world is from NASA's planetary fact sheets, a work
+The formulas are those of Wikipedia's articles Pendulum (mechanics), Quartz clock, Gear train,
+History of longitude, Thermal expansion, Gravitational time dilation and Time dilation; how much each
+rod grows is from the first of the last three. Those of the time by the sun and the stars are from the
+US Naval Observatory's pages on approximate solar coordinates and sidereal time, in the public domain
+in the United States. The pull of gravity on each world is from NASA's planetary fact sheets, a work
 of the United States government in the public domain there.
 
 ## Drawings of mechanisms

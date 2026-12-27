@@ -12,6 +12,8 @@ import (
 	"io/fs"
 	"path"
 
+	"remarkablepro-common/domain/countries"
+	outlines "remarkablepro-common/infrastructure/countries"
 	"remarkablepro-common/infrastructure/photographs"
 
 	"chronarium/internal/domain/collection"
@@ -47,7 +49,7 @@ var files embed.FS
 var ErrData = errors.New("not the data of Chronarium")
 
 // Experiments are the IDs of those of the laboratory, in the order they are listed.
-var Experiments = []string{"pendulum", "longitude", "quartz", "gears"}
+var Experiments = []string{"pendulum", "longitude", "quartz", "gears", "temperature", "relativity", "sky"}
 
 // All is everything built in but the photographs.
 type All struct {
@@ -56,6 +58,7 @@ type All struct {
 	Past       *past.Line
 	People     *people.All
 	Principles *principles.List
+	Outlines   *countries.Outlines
 }
 
 // Load reads what is built in. A failure is a build defect, since the files are part of the
@@ -96,7 +99,11 @@ func Read(in fs.FS) (All, error) {
 		}
 		drawings[m.ID] = d
 	}
-	all := All{Collection: collection.New(fs, ks, os), Mechanisms: mechanisms.New(ws, drawings), Past: past.New(ms), People: people.New(ps, is), Principles: principles.New(rs, cs)}
+	lands, err := outlines.Load()
+	if err != nil {
+		return All{}, err
+	}
+	all := All{Collection: collection.New(fs, ks, os), Mechanisms: mechanisms.New(ws, drawings), Past: past.New(ms), People: people.New(ps, is), Principles: principles.New(rs, cs), Outlines: lands}
 	return all, all.check()
 }
 

@@ -26,13 +26,29 @@ type QuartzSet struct{ Place int }
 // GearsSet is the train of wheels.
 type GearsSet struct{ laboratory.Train }
 
+// HeatSet are those of the rod: what it is of, how much warmer it is in degrees and how long.
+type HeatSet struct {
+	Rod                 laboratory.Rod
+	Warmer, Centimetres int
+}
+
+// RelativitySet are how much higher one clock is and how fast another goes, in metres a second.
+type RelativitySet struct{ Metres, Speed int }
+
+// SkySet is a date with a universal time and how many degrees east of Greenwich the reader takes
+// to be. It is never the place of the tablet.
+type SkySet struct{ Year, Month, Day, Hour, Minute, East int }
+
 // LaboratoryAt is where the reader is among the experiments, with the settings of each.
 type LaboratoryAt struct {
-	View      LaboratoryView
-	Pendulum  PendulumSet
-	Longitude LongitudeSet
-	Quartz    QuartzSet
-	Gears     GearsSet
+	View       LaboratoryView
+	Pendulum   PendulumSet
+	Longitude  LongitudeSet
+	Quartz     QuartzSet
+	Gears      GearsSet
+	Heat       HeatSet
+	Relativity RelativitySet
+	Sky        SkySet
 }
 
 // Limits are the least and the most a setting may be.
@@ -54,6 +70,15 @@ var (
 	PlaceLimits    = Limits{1, laboratory.Halvings + 1}
 	WheelsLimits   = Limits{laboratory.LeastWheels, laboratory.MostWheels}
 	TeethLimits    = Limits{6, 120}
+	WarmerLimits   = Limits{-40, 40}
+	HeightLimits   = Limits{1, 10_000}
+	SpeedLimits    = Limits{1, int(laboratory.Light) - 1}
+	DayLimits      = Limits{1, 31} // of the longest month
+	MonthLimits    = Limits{1, 12}
+	YearLimits     = Limits{2000, 2100} // that the formula of star time is for
+	HourLimits     = Limits{0, 23}
+	MinuteLimits   = Limits{0, 55}
+	EastLimits     = Limits{-180, 180}
 )
 
 func (s PendulumSet) holds() bool {
@@ -70,6 +95,16 @@ func (s GearsSet) holds() bool {
 	return WheelsLimits.Has(s.Wheels) && !slices.ContainsFunc(s.Teeth[:], func(n int) bool { return !TeethLimits.Has(n) })
 }
 
+func (s HeatSet) holds() bool {
+	return s.Rod >= 0 && s.Rod < laboratory.Rods && WarmerLimits.Has(s.Warmer) && LengthLimits.Has(s.Centimetres)
+}
+
+func (s RelativitySet) holds() bool { return HeightLimits.Has(s.Metres) && SpeedLimits.Has(s.Speed) }
+
+func (s SkySet) holds() bool {
+	return YearLimits.Has(s.Year) && MonthLimits.Has(s.Month) && Limits{DayLimits.Least, s.days()}.Has(s.Day) && HourLimits.Has(s.Hour) && MinuteLimits.Has(s.Minute) && EastLimits.Has(s.East)
+}
+
 // mended is at with the first settings in the place of a set that does not hold.
 func (at LaboratoryAt) mended() LaboratoryAt {
 	if !at.Pendulum.holds() {
@@ -84,15 +119,27 @@ func (at LaboratoryAt) mended() LaboratoryAt {
 	if !at.Gears.holds() {
 		at.Gears = firstSettings.Gears
 	}
+	if !at.Heat.holds() {
+		at.Heat = firstSettings.Heat
+	}
+	if !at.Relativity.holds() {
+		at.Relativity = firstSettings.Relativity
+	}
+	if !at.Sky.holds() {
+		at.Sky = firstSettings.Sky
+	}
 	return at
 }
 
 // firstSettings are those every experiment starts with, which Reset gives back (FR-071).
 var firstSettings = LaboratoryAt{
-	Pendulum:  PendulumSet{Centimetres: 100, Swing: 30, World: laboratory.Earth, Tenths: 20},
-	Longitude: LongitudeSet{Rate: 10, Days: 30, Latitude: 50},
-	Quartz:    QuartzSet{Place: 6},
-	Gears:     GearsSet{laboratory.Train{Teeth: [laboratory.MostWheels]int{12, 36, 10, 40}, Wheels: 4, Shared: true}},
+	Pendulum:   PendulumSet{Centimetres: 100, Swing: 30, World: laboratory.Earth, Tenths: 20},
+	Longitude:  LongitudeSet{Rate: 10, Days: 30, Latitude: 50},
+	Quartz:     QuartzSet{Place: 6},
+	Gears:      GearsSet{laboratory.Train{Teeth: [laboratory.MostWheels]int{12, 36, 10, 40}, Wheels: 4, Shared: true}},
+	Heat:       HeatSet{Rod: laboratory.Steel, Warmer: 10, Centimetres: 100},
+	Relativity: RelativitySet{Metres: 1000, Speed: satellite},
+	Sky:        SkySet{Year: 2024, Month: 11, Day: 3, Hour: 12}, // when a sundial is about as far ahead as it gets
 }
 
 // with is at gone to the page from is on with the settings of that experiment alone (FR-009). A
@@ -108,108 +155,12 @@ func (at LaboratoryAt) with(from LaboratoryAt) LaboratoryAt {
 		at.Quartz = cmp.Or(from.Quartz, at.Quartz)
 	case Gears:
 		at.Gears = cmp.Or(from.Gears, at.Gears)
+	case Temperature:
+		at.Heat = cmp.Or(from.Heat, at.Heat)
+	case Relativity:
+		at.Relativity = cmp.Or(from.Relativity, at.Relativity)
+	case Sky:
+		at.Sky = cmp.Or(from.Sky, at.Sky)
 	}
 	return at
-}
-
-// Knob is one of the settings that arrows change.
-type Knob int
-
-// The knobs. That of a wheel's teeth is TeethKnob with the wheel's place from 0 added.
-const (
-	LengthKnob Knob = iota
-	SwingKnob
-	TenthsKnob
-	RateKnob
-	DaysKnob
-	LatitudeKnob
-	PlaceKnob
-	WheelsKnob
-	TeethKnob
-)
-
-// rung is how far a tap goes until a setting is as large as To.
-type rung struct{ to, by int }
-
-// ladder is how far a tap goes, finer for the small, so that either limit is a few taps away.
-type ladder []rung
-
-// after is the setting one tap on from v, down where way is below 0: always a whole number of
-// steps from 0, whatever v was.
-func (l ladder) after(v, way int) int {
-	if v < 0 || v == 0 && way < 0 {
-		return -l.after(-v, -way)
-	}
-	by := l[len(l)-1].by
-	for _, r := range l {
-		if v < r.to || v == r.to && way < 0 {
-			by = r.by
-			break
-		}
-	}
-	if way < 0 {
-		return (v - 1) / by * by
-	}
-	return (v/by + 1) * by
-}
-
-// The steps of each knob, a wheel's teeth last.
-var knobSteps = [...]struct {
-	limits Limits
-	ladder ladder
-}{
-	LengthKnob:   {LengthLimits, ladder{{100, 5}, {200, 10}, {500, 50}}},
-	SwingKnob:    {SwingLimits, ladder{{10, 1}, {90, 5}}},
-	TenthsKnob:   {TenthsLimits, ladder{{20, 1}, {50, 5}, {100, 10}}},
-	RateKnob:     {RateLimits, ladder{{10, 1}, {50, 5}, {100, 10}}},
-	DaysKnob:     {DaysLimits, ladder{{10, 1}, {100, 5}}},
-	LatitudeKnob: {LatitudeLimits, ladder{{80, 5}}},
-	PlaceKnob:    {PlaceLimits, ladder{{16, 1}}},
-	WheelsKnob:   {WheelsLimits, ladder{{4, 1}}},
-	TeethKnob:    {TeethLimits, ladder{{24, 1}, {60, 2}, {120, 4}}},
-}
-
-// knob is where a setting is kept.
-func (at *LaboratoryAt) knob(k Knob) *int {
-	switch k {
-	case LengthKnob:
-		return &at.Pendulum.Centimetres
-	case SwingKnob:
-		return &at.Pendulum.Swing
-	case TenthsKnob:
-		return &at.Pendulum.Tenths
-	case RateKnob:
-		return &at.Longitude.Rate
-	case DaysKnob:
-		return &at.Longitude.Days
-	case LatitudeKnob:
-		return &at.Longitude.Latitude
-	case PlaceKnob:
-		return &at.Quartz.Place
-	case WheelsKnob:
-		return &at.Gears.Wheels
-	}
-	return &at.Gears.Teeth[k-TeethKnob]
-}
-
-// Change moves a setting by one step, up or down; one at its limit stays there (FR-072).
-func (d *Desk) Change(k Knob, way int) {
-	v, of := d.page.Laboratory.knob(k), knobSteps[min(k, TeethKnob)]
-	*v = of.limits.Within(of.ladder.after(*v, way))
-}
-
-// Hang hangs the pendulum on another world.
-func (d *Desk) Hang(on laboratory.World) { d.page.Laboratory.Pendulum.World = on }
-
-// Halved shows the signal when the crystal's has been halved so many times.
-func (d *Desk) Halved(times int) { d.page.Laboratory.Quartz.Place = times + 1 }
-
-// ShareArbor puts the second and the third wheel on one arbor or on two.
-func (d *Desk) ShareArbor(one bool) { d.page.Laboratory.Gears.Shared = one }
-
-// ResetExperiment gives the experiment showing the settings of the first start (FR-071).
-func (d *Desk) ResetExperiment() {
-	first := firstSettings
-	first.View = d.page.Laboratory.View
-	d.page.Laboratory = d.page.Laboratory.with(first)
 }

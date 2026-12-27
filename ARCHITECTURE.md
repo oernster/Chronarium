@@ -30,7 +30,8 @@ internal/domain/
   past                      the moments, where dates differ both of them
   people                    the people, when they lived; the institutions
   principles                the principles by group; the clocks of the accuracy chart
-  laboratory                the pendulum, longitude, the quartz crystal and gears as formulas
+  laboratory                the experiments as formulas: the pendulum, longitude, the quartz crystal, gears, a
+                            rod in the warm, relativity, the time by the sun and the stars
 internal/application        what the app does: Desk (the page of each subject and every word
                             it shows) over the shared desk; files for each subject
 internal/infrastructure/
@@ -66,7 +67,8 @@ Chronarium does not hold.
 ### 3.2 A subject
 
 Each of the six has files of its own name in every layer: `collection`, `mechanisms`, `timeline`,
-`people`, `principles` and `laboratory`. The accuracy chart is a page of the principles. What
+`people`, `principles` and `laboratory`. The accuracy chart is a page of the principles; the map of
+where the objects were made is one of the collection (`collection_where`). What
 joins them is `application/topics.go`, `application/page.go`, `application/see.go` (the ways from
 one subject into another), `layout/layout.go`, `paint/acts.go`, `paint/front.go` and `app/app.go`.
 
@@ -100,6 +102,7 @@ cannot be read are moved aside and kept.
 
 | Shared piece | Used for |
 |---|---|
+| `domain/countries`, `infrastructure/countries`, `domain/geography`, `ui/plot` | the map of the countries: its outlines, what is at a place, its filling |
 | `domain/cited`, `application/credits` | the words and pictures of others with who made them |
 | `domain/dates`, `infrastructure/clock` | the day and which object has its turn on it |
 | `infrastructure/sources`, `photographs`, `answers`, `pace` | holding the data to its sources and making the photographs |
@@ -122,7 +125,10 @@ cannot be read are moved aside and kept.
 | A person without a usable portrait | words that say so | a likeness of doubtful standing | a picture of somebody else is a wrong statement |
 | Dates that differ | both, each with its source | the one that seems right | which is right is not ours to say |
 | The laboratory's starting values | set when its page is first shown | zeros in a new bookmark | a pendulum of no length has no answer |
-| The settings of the four experiments | the desk keeps all of them at once | those of the page shown alone | going from one to another and back loses nothing |
+| The settings of the experiments | the desk keeps all of them at once | those of the page shown alone | going from one to another and back loses nothing |
+| The country an object was made in | a field of its own, given where its record or its photograph's page names one country | worked out from the words of its place | "New England" is no England; a doubtful place is on no map |
+| The longitude of sun time and star time | one the reader sets, 0 at first | the tablet's own place | the app never asks where it is |
+| The time by the sun and the stars | the approximate formulas of the US Naval Observatory, 2000 to 2100 | a table of positions | within 2 seconds of its own tables on the dates tried, which the page says |
 | A mechanism that has no stages | one still sketch, left out by deleting its line in `application/mechanisms_sketches.go` | an empty frame | a drawing that is not right is not shown |
 
 See [TESTING.md](TESTING.md) for the gate and what each suite proves;

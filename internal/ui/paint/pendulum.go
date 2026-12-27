@@ -16,14 +16,15 @@ import (
 // The bob of a pendulum on a page and the way it takes, which is that much outside it.
 const (
 	labBob     = 44
-	labPathOut = labBob + 24
+	labOver    = 24 // from the bob to the way
+	labPathOut = labBob + labOver
 	labHead    = 22 // of an arrow at an end of the way
 )
 
 // swinging is a pendulum at the end of its swing, true to the angle.
 type swinging struct {
-	hang        labPoint
-	long, swing float64
+	hang             labPoint
+	long, swing, bob float64
 }
 
 // end is a place so far down the rod, the swing in degrees to the right.
@@ -40,12 +41,12 @@ func (s *sheet) pendulum(p swinging) {
 	s.Panel(image.Rect(x-beam, y-up, x+beam, y-up+tall), 0, edge, theme.Quiet, theme.Black)
 	dashes := atlas.Dashes{On: on, Off: off}
 	for _, a := range []float64{0, -p.swing} {
-		s.Dashed([]labPoint{p.hang, p.end(a, p.long-labBob)}, thin, dashes, theme.Black)
+		s.Dashed([]labPoint{p.hang, p.end(a, p.long-p.bob)}, thin, dashes, theme.Black)
 		ghost := p.end(a, p.long)
-		s.Disc(ghost[0], ghost[1], labBob, theme.White)
-		s.Dashed(labArc(ghost, labBob, 0, 360), thin, dashes, theme.Black)
+		s.Disc(ghost[0], ghost[1], p.bob, theme.White)
+		s.Dashed(labArc(ghost, p.bob, 0, 360), thin, dashes, theme.Black)
 	}
-	path := labArc(p.hang, p.long+labPathOut, 180+p.swing, 180-p.swing)
+	path := labArc(p.hang, p.long+p.bob+labOver, 180+p.swing, 180-p.swing)
 	s.labLine(path, way, theme.Path)
 	last := len(path) - 1
 	for _, e := range [][2]labPoint{{path[last-1], path[last]}, {path[1], path[0]}} {
@@ -55,8 +56,8 @@ func (s *sheet) pendulum(p swinging) {
 	}
 	bob := p.end(p.swing, p.long)
 	s.Line(p.hang[0], p.hang[1], bob[0], bob[1], rod, theme.Black)
-	s.Disc(bob[0], bob[1], labBob+round/2, theme.Black)
-	s.Disc(bob[0], bob[1], labBob-round/2, theme.Bob)
+	s.Disc(bob[0], bob[1], p.bob+round/2, theme.Black)
+	s.Disc(bob[0], bob[1], p.bob-round/2, theme.Bob)
 	s.Disc(p.hang[0], p.hang[1], pivot, theme.Black)
 }
 
@@ -83,7 +84,7 @@ func (p *Painter) Pendulum(h worded.Head, of application.PendulumPage) atlas.Dra
 	s.chart(of.Chart, at.Chart, []labLook{
 		{width: earth, col: theme.Black}, {width: moon, col: theme.Path, dashes: atlas.Dashes{On: on, Off: off}}, {width: mars, col: theme.Path, dashes: atlas.Dashes{On: short, Off: off}},
 	})
-	s.others(application.Pendulum.Others())
+	s.beside(application.Pendulum)
 	return s.Finish(h)
 }
 
@@ -104,7 +105,7 @@ func (s *sheet) pendulumDrawn(of application.PendulumPage, at layout.PendulumPla
 		pullX, from, to   = 70, 190, 330
 		thick, head       = 9, 30
 	)
-	p := swinging{hang: labPoint{float64(at.Hangs.X), float64(at.Hangs.Y)}, long: float64(at.Long), swing: float64(of.Swing)}
+	p := swinging{hang: labPoint{float64(at.Hangs.X), float64(at.Hangs.Y)}, long: float64(at.Long), swing: float64(of.Swing), bob: labBob}
 	free := float64(min(at.Hangs.X-at.Drawing.Min.X, at.Drawing.Max.X-at.Hangs.X) - edge)
 	p.long = min(p.long, free/math.Sin(p.swing*math.Pi/180)-labPathOut)
 	s.pendulum(p)

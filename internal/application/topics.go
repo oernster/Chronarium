@@ -10,6 +10,9 @@ func (d *Desk) topic(s Subject) atlas.Topic[Page] {
 		if d.OnAnObject() {
 			return objectTopic{collectionTopic{rest}}
 		}
+		if d.page.Collection.View == WhereMade {
+			return whereTopic{collectionTopic{rest}}
+		}
 		return collectionTopic{rest}
 	case Mechanisms:
 		return mechanismsTopic{rest}

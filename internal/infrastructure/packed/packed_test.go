@@ -80,10 +80,12 @@ func TestBadDataIsRefused(t *testing.T) {
 	apart := folder(KindsFile, `[{"ID": "a", "Family": "b", "Object": "o"}]`)
 	apart[FamiliesFile] = &fstest.MapFile{Data: []byte(`[{"ID": "b"}, {"ID": "c"}]`)}
 	apart[ObjectsFile] = &fstest.MapFile{Data: []byte(`[{"ID": "o", "Family": "c", "Kind": "a"}]`)}
+	abroad := folder(ObjectsFile, `[{"ID": "o", "Family": "b", "Country": "XX"}]`)
+	abroad[FamiliesFile] = &fstest.MapFile{Data: []byte(`[{"ID": "b"}]`)}
 	stage := folder(MechanismsFile, `[{"ID": "anchor", "Drawn": "a book", "Steps": [{"Stages": [2]}]}]`)
 	stage[Geometry+"/anchor.json"] = &fstest.MapFile{Data: []byte(`{"Stages": [{}]}`)}
 	for what, in := range map[string]fstest.MapFS{
-		"no files": {}, "no data": folder(ObjectsFile, "{"), "a family": folder(KindsFile, `[{"ID": "a", "Family": "b"}]`), "a kind with nothing to show": bare, "an object apart from its kind": apart,
+		"no files": {}, "no data": folder(ObjectsFile, "{"), "a family": folder(KindsFile, `[{"ID": "a", "Family": "b"}]`), "a kind with nothing to show": bare, "an object apart from its kind": apart, "a country that is on no map": abroad,
 		"a sort of event": folder(MomentsFile, `[{"ID": "a", "Region": "Europe", "How": "dreamt"}]`), "a kind": folder(PrinciplesFile, `[{"ID": "a", "Kinds": ["b"]}]`),
 		"an experiment": folder(PrinciplesFile, `[{"ID": "a", "Experiment": "b"}]`), "a job": folder(MechanismsFile, `[{"ID": "a", "Job": 9}]`),
 		"no drawing": folder(MechanismsFile, `[{"ID": "a", "Drawn": "a book"}]`), "no such stage": stage,

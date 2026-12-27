@@ -27,13 +27,11 @@ type LongitudePage struct {
 	Chart   Chart
 }
 
-const aDay laboratory.Seconds = 86_400
-
 // TheLongitude is that page.
 func (d *Desk) TheLongitude() LongitudePage {
 	set := d.page.Laboratory.Longitude
 	rate := laboratory.PartsPerMillion(set.Rate)
-	wrong := rate.Error(aDay * laboratory.Seconds(set.Days))
+	wrong := rate.Error(laboratory.Day * laboratory.Seconds(set.Days))
 	size := laboratory.Seconds(max(wrong, -wrong))
 	along := size.Longitude().Along(laboratory.Degrees(set.Latitude))
 
@@ -56,7 +54,7 @@ func (d *Desk) TheLongitude() LongitudePage {
 	}
 	page.Rate = d.setting(RateKnob, "The clock's rate"+does, withSign(set.Rate)+" parts in a million")
 	page.Brief = d.setting(RateKnob, "The clock's rate"+does, withSign(set.Rate)+" in a million")
-	each := rate.Error(aDay)
+	each := rate.Error(laboratory.Day)
 	page.Rows = []atlas.Row{
 		resultRow(turns, "each day", inSeconds(max(each, -each))),
 		resultRow("Its error", "after "+inDays(set.Days), sign+inSeconds(size)),
@@ -80,7 +78,7 @@ func (s LongitudeSet) chart(wrong float64) Chart {
 	}
 	c := Chart{Title: "Kilometres wrong, by days at sea", Across: scaleOf(float64(most), steps, ""), Point: [2]float64{float64(s.Days), wrong}, Says: five(wrong) + " km"}
 	at := func(latitude int) float64 {
-		wrong := laboratory.PartsPerMillion(max(s.Rate, -s.Rate)).Error(aDay * laboratory.Seconds(most))
+		wrong := laboratory.PartsPerMillion(max(s.Rate, -s.Rate)).Error(laboratory.Day * laboratory.Seconds(most))
 		return float64(wrong.Longitude().Along(laboratory.Degrees(latitude))) / perKilo
 	}
 	c.Up = reaching(at(0), "")
@@ -88,7 +86,7 @@ func (s LongitudeSet) chart(wrong float64) Chart {
 		name     string
 		latitude int
 	}{{"Equator", 0}, {strconv.Itoa(s.Latitude) + "°", s.Latitude}} {
-		c.Curves = append(c.Curves, Curve{Name: line.name, Points: [][2]float64{{}, {float64(most), at(line.latitude)}}})
+		c.Curves = append(c.Curves, Curve{Name: Either{Whole: line.name, Brief: line.name}, Mine: line.latitude == s.Latitude, Points: [][2]float64{{}, {float64(most), at(line.latitude)}}})
 	}
 	return c
 }

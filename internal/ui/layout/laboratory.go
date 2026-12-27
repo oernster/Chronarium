@@ -9,18 +9,23 @@ import (
 // Laboratory is where the parts of the pages of this subject sit.
 type Laboratory struct {
 	Cards []Experiment
-	// Buttons are those to the other experiments with Reset after them.
-	Buttons   []image.Rectangle
-	Pendulum  PendulumPlaces
-	Longitude LongitudePlaces
-	Quartz    QuartzPlaces
-	Gears     GearsPlaces
+	Told  atlas.Column // beside the last of them
+	// Buttons are the experiment before, Reset and the one after.
+	Buttons     []image.Rectangle
+	Pendulum    PendulumPlaces
+	Longitude   LongitudePlaces
+	Quartz      QuartzPlaces
+	Gears       GearsPlaces
+	Temperature TemperaturePlaces
+	Relativity  RelativityPlaces
+	Sky         SkyPlaces
 }
 
-// Experiment is the card of one: its drawing with its name and its question under it or beside it.
+// Experiment is the card of one: its drawing with its name and its question under it, about the
+// middle X.
 type Experiment struct {
 	Box, Art   image.Rectangle
-	Name, Asks atlas.Column // X is the middle where the page is wide, else where the words start
+	Name, Asks atlas.Column
 }
 
 // LabRows are where figures of a size stand, Step apart from the baseline TitleY to Foot.
@@ -55,45 +60,43 @@ const (
 )
 
 func (g *Geometry) laboratory() {
-	const others = 4
-	g.Laboratory.Buttons = g.Along(others)
+	const buttons = 3
+	g.Laboratory.Buttons = g.Along(buttons)
 	g.experiments()
 	g.pendulum()
 	g.longitude()
 	g.quartz()
 	g.gears()
+	g.temperature()
+	g.relativity()
+	g.sky()
 }
 
 func (g *Geometry) experiments() {
 	const (
-		gap, overStrip       = 24, 110 // the cards reach where other pages have their buttons
-		four, half           = 4, 2
-		wideIn, tallIn, over = 40, 30, 24
-		under                = 190 // the words under a drawing
-		artWide, words       = 760, 830
-		nameUp, asksUp       = 88, 34 // from the card's foot
-		nameRise, asksDrop   = 50, 18 // about its middle
-		aside                = 30
+		gap, overStrip       = 20, 110 // the cards reach where other pages have their buttons
+		cells, in, inside    = 8, 24, 12
+		underWide, underTall = 240, 190 // the words under a drawing
+		nameWide, nameTall   = 160, 116 // from the card's foot
+		asksWide, asksTall   = 108, 66
+		aside, down          = 20, 60
 	)
 	x, w := g.Across()
-	area := image.Rect(x, atlas.PageTop, x+w, g.End()+overStrip)
-	across := 1
+	across, under, name, asks := 2, underTall, nameTall, asksTall
 	if g.Wide() {
-		across = half
+		across, under, name, asks = 4, underWide, nameWide, asksWide
 	}
-	for _, b := range atlas.Grid(area, across, four/across, gap) {
-		e := Experiment{Box: b}
-		if g.Wide() {
-			mid, room := b.Min.X+b.Dx()/2, b.Dx()-aside
-			e.Art = rect(b.Min.X+wideIn, b.Min.Y+over, b.Dx()-wideIn-wideIn, b.Dy()-under)
-			e.Name, e.Asks = atlas.Column{X: mid, Room: room, TitleY: b.Max.Y - nameUp}, atlas.Column{X: mid, Room: room, TitleY: b.Max.Y - asksUp}
-		} else {
-			left, room, mid := b.Min.X+words, b.Dx()-words-aside, b.Min.Y+b.Dy()/2
-			e.Art = rect(b.Min.X+tallIn, b.Min.Y+over, artWide, b.Dy()-over-over)
-			e.Name, e.Asks = atlas.Column{X: left, Room: room, TitleY: mid - nameRise}, atlas.Column{X: left, Room: room, TitleY: mid + asksDrop}
-		}
-		g.Laboratory.Cards = append(g.Laboratory.Cards, e)
+	boxes := atlas.Grid(image.Rect(x, atlas.PageTop, x+w, g.End()+overStrip), across, cells/across, gap)
+	for _, b := range boxes[:cells-1] {
+		mid := b.Min.X + b.Dx()/2
+		g.Laboratory.Cards = append(g.Laboratory.Cards, Experiment{
+			Box: b, Art: rect(b.Min.X+in, b.Min.Y+in, b.Dx()-in-in, b.Dy()-under),
+			Name: atlas.Column{X: mid, Room: b.Dx() - inside - inside, TitleY: b.Max.Y - name},
+			Asks: atlas.Column{X: mid, Room: b.Dx() - aside - aside, TitleY: b.Max.Y - asks},
+		})
 	}
+	last := boxes[cells-1]
+	g.Laboratory.Told = atlas.Column{X: last.Min.X + aside, Room: last.Dx() - aside - aside, TitleY: last.Min.Y + down}
 }
 
 // halves are two settings side by side.

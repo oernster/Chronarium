@@ -50,6 +50,7 @@ func (a All) check() error {
 	object := finder(func(id string) bool { return a.Collection.Objects.One(id) != nil })
 	mechanism := finder(func(id string) bool { return a.Mechanisms.One(id) != nil })
 	person := finder(func(id string) bool { return a.People.People.One(id) != nil })
+	land := finder(func(id string) bool { return a.Outlines.Land(id) != nil })
 	for _, f := range a.Collection.Families.All() {
 		c.maybe(f.ID, object, f.Object)
 	}
@@ -66,6 +67,7 @@ func (a All) check() error {
 			c.held(o.ID, "the family "+o.Family+", which is not that of its kind", k.Family == o.Family)
 		}
 		c.each(o.ID, person, o.Makers...)
+		c.maybe(o.ID, land, o.Country)
 	}
 	for _, m := range a.Mechanisms.All() {
 		c.held(m.ID, "its job", m.Job >= 0 && m.Job < mechanisms.Jobs)

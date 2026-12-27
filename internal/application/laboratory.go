@@ -22,6 +22,9 @@ const (
 	Longitude
 	Quartz
 	Gears
+	Temperature
+	Relativity
+	Sky
 	laboratoryViews
 )
 
@@ -50,19 +53,36 @@ var experiments = [laboratoryViews]experiment{
 		name: "Gears", title: "Gears", asks: "How do wheels change speed, direction and force?", also: []string{"Train of wheels"},
 		credit: "Teeth: after F. J. Britten, 1896, out of copyright. Formula: " + credits.Wikipedia + ".",
 	},
+	Temperature: {
+		name: "Temperature", title: "Temperature", asks: "How much does a warm clock lose?", also: []string{"Expansion of a rod"},
+		credit: "Formula and expansion of rods: " + credits.Wikipedia + ". Words: NIST.",
+	},
+	Relativity: {
+		name: "Relativity", title: "Relativity", asks: "What do height and speed do to a clock?", also: []string{"Time dilation"},
+		credit: "Formulas and words: " + credits.Wikipedia + ". Gravity: the standard value, 9.80665 m/s².",
+	},
+	Sky: {
+		name: "Sun and stars", title: "Sun time and star time", asks: "How far is a sundial from a clock?", also: []string{"Star time", "Equation of time", "Sidereal time"},
+		credit: "Formulas: US Naval Observatory.",
+	},
 }
 
 // Name is what the buttons to an experiment call it.
 func (v LaboratoryView) Name() string { return experiments[v].name }
 
-// Others are the experiments but v, in their order.
-func (v LaboratoryView) Others() (out []LaboratoryView) {
-	for o := Pendulum; o < laboratoryViews; o++ {
-		if o != v {
-			out = append(out, o)
-		}
+// inOrder are the experiments as the list has them.
+func inOrder() (out []LaboratoryView) {
+	for v := Pendulum; v < laboratoryViews; v++ {
+		out = append(out, v)
 	}
 	return out
+}
+
+// Beside are the experiments before v and after it, the last beside the first.
+func (v LaboratoryView) Beside() (before, after LaboratoryView) {
+	const all = laboratoryViews - Pendulum
+	at := v - Pendulum
+	return Pendulum + (at+all-1)%all, Pendulum + (at+1)%all
 }
 
 // laboratoryTopic is the desk as this subject uses it.
@@ -115,13 +135,19 @@ func (t laboratoryTopic) Called() string {
 			teeth = append(teeth, strconv.Itoa(n))
 		}
 		with = strings.Join(teeth, ", ") + " teeth"
+	case Temperature:
+		with = at.Heat.Rod.String() + ", " + degreesOf(at.Heat.Warmer)
+	case Relativity:
+		with = strconv.Itoa(at.Relativity.Metres) + " m, " + strconv.Itoa(at.Relativity.Speed) + " m/s"
+	case Sky:
+		with = at.Sky.date().Format("2 January 2006") + ", " + clockOf(at.Sky.hours())[:len("00:00")] + ", " + withSign(at.Sky.East) + "°"
 	}
 	return at.View.Name() + ": " + with
 }
 
 // Entries are the experiments, each with the settings it was left with.
 func (t laboratoryTopic) Entries() (out []atlas.Findable[Page]) {
-	for _, v := range AllExperiments.Others() {
+	for _, v := range inOrder() {
 		out = append(out, atlas.Findable[Page]{
 			Name: v.Name(), Under: t.of.String(), Also: experiments[v].also,
 			Page: Page{Subject: Laboratory, Laboratory: LaboratoryAt{View: v}},
@@ -136,8 +162,11 @@ var (
 		{From: cited.Source{Name: cited.FromWiki + "Pendulum", Revision: 1391088262}}, {From: cited.Source{Name: cited.FromWiki + "Pendulum (mechanics)", Revision: 1391115577}},
 		{From: cited.Source{Name: cited.FromWiki + "Clock drift", Revision: 1374206742}}, {From: cited.Source{Name: cited.FromWiki + "History of longitude", Revision: 1368024982}},
 		{From: cited.Source{Name: cited.FromWiki + "Quartz clock", Revision: 1392112754}}, {From: cited.Source{Name: cited.FromWiki + "Gear train", Revision: 1380527254}},
+		{From: cited.Source{Name: cited.FromWiki + "Thermal expansion", Revision: 1383291057}}, {From: cited.Source{Name: cited.FromWiki + "Gravitational time dilation", Revision: 1368392938}},
+		{From: cited.Source{Name: cited.FromWiki + "Time dilation", Revision: 1382761380}},
 	}
-	factSheets = "NASA planetary fact sheets, public domain, https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+	sunAndStars = "US Naval Observatory, public domain, https://aa.usno.navy.mil/faq/sun_approx and https://aa.usno.navy.mil/faq/GAST"
+	factSheets  = "NASA planetary fact sheets, public domain, https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
 )
 
 func (t laboratoryTopic) Behind() (heading string, words []string) {
@@ -145,6 +174,7 @@ func (t laboratoryTopic) Behind() (heading string, words []string) {
 		"Every result is worked out on the tablet by the formula its page shows. The formulas were tried against values worked out apart from this app in 60 digits. A result has five digits at most; what is taken for granted stands under each formula.",
 		fmt.Sprintf("Gravity is %s for the Earth, the standard value, then %s for the Moon and %s for Mars. These and the radius of the Earth, %s km, are from the %s.",
 			pull(laboratory.Earth), pull(laboratory.Moon), pull(laboratory.Mars), five(float64(laboratory.EarthRadius)/perKilo), factSheets),
+		"The time by the sun and the stars is by the approximate formulas of the " + sunAndStars + ". On twelve dates they agreed with that observatory's own tables within 2 seconds. The place there is the one you set: the app never asks the tablet where it is.",
 		"The teeth of the wheels are set out after F. J. Britten, The Watch and Clock Makers' Handbook, Dictionary and Guide, 1896, which is out of copyright. Everything was read on " + ReadOn + ".",
 	}, credits.Sources(formulasFrom)...)
 }
@@ -152,6 +182,8 @@ func (t laboratoryTopic) Behind() (heading string, words []string) {
 // LaboratoryPage is the page the subject opens on: a card for each experiment (FR-070).
 type LaboratoryPage struct {
 	Cards []ExperimentCard
+	// Count is how many there are, Told what each lets the reader do.
+	Count, Told string
 	// What the small drawings show: the settings of the first start.
 	Swing, Latitude int
 	Train           TrainDrawing
@@ -166,9 +198,10 @@ type ExperimentCard struct {
 // TheLaboratory is that page.
 func (d *Desk) TheLaboratory() LaboratoryPage {
 	first := firstSettings
-	page := LaboratoryPage{Swing: first.Pendulum.Swing, Latitude: first.Longitude.Latitude, Train: drawnTrain(first.Gears.Train)}
-	for _, v := range AllExperiments.Others() {
+	page := LaboratoryPage{Told: "Change a setting and the result follows. Each page gives its formula and what it takes for granted.", Swing: first.Pendulum.Swing, Latitude: first.Longitude.Latitude, Train: drawnTrain(first.Gears.Train)}
+	for _, v := range inOrder() {
 		page.Cards = append(page.Cards, ExperimentCard{View: v, Name: v.Name(), Asks: experiments[v].asks})
 	}
+	page.Count = strconv.Itoa(len(page.Cards)) + " experiments"
 	return page
 }

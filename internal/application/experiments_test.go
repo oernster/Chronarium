@@ -71,7 +71,7 @@ func TestTheLongitude(t *testing.T) {
 	of := d.TheLongitude()
 	same(t, "a clock that gains", figures(of.Rows), "The clock gains each day: 0.864 s; Its error after 30 days: +25.92 s; Longitude wrong by minutes of arc: 6.48′; Along the parallel at 50°: 7.7193 km; Along the equator: 12.009 km; The clock puts the ship: too far west")
 	same(t, "the drawing", line(of.Way, of.Wrong, of.Latitude, of.Parallel, of.Rate.Label), "-1 7.7193 km 50 The parallel of 50° The clock's rate, gaining")
-	same(t, "the chart", line(of.Chart.Point[0], of.Chart.Says, of.Chart.Curves[1].Name, of.Chart.Across.Most), "30 7.7193 km 50° 60")
+	same(t, "the chart", line(of.Chart.Point[0], of.Chart.Says, of.Chart.Curves[1].Name.Whole, of.Chart.Across.Most), "30 7.7193 km 50° 60")
 	same(t, "the words are the source's", strings.Contains(of.Words, "four minutes"), true)
 	d.taps(RateKnob, -10)
 	of = d.TheLongitude()
@@ -182,7 +182,8 @@ func TestFiveDigitsAtMost(t *testing.T) {
 			d.Change(k, int(math.Pow(-1, float64(n/7))))
 		}
 		rows := append(d.ThePendulum().Rows, d.TheLongitude().Rows...)
-		for _, r := range append(append(rows, d.TheQuartz().Rows...), d.TheGears().Rows...) {
+		rows = append(append(append(rows, d.TheQuartz().Rows...), d.TheGears().Rows...), d.TheTemperature().Rows...)
+		for _, r := range append(append(rows, d.TheRelativity().Higher.Rows...), d.TheRelativity().Faster.Rows...) {
 			for _, v := range number.FindAllString(r.Value, -1) {
 				if len(strings.ReplaceAll(zeros.ReplaceAllString(v, ""), ".", "")) > most {
 					t.Errorf("%s has %s", r.Label, v)

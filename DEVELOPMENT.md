@@ -130,7 +130,8 @@ It counts what is left for an eye to read: the Smithsonian's pages answer no pro
 Britten's book misreads letters and one document of NIST cannot be read as text.
 
 The files of `geometry` hold every part of a mechanism at each stage. No command makes them;
-the tests hold them to their rules.
+the tests hold them to their rules. The country an object is counted under on the map is its
+`Country` in `objects.json`, two letters; one whose record names no single country has none.
 
 ## Removing it
 

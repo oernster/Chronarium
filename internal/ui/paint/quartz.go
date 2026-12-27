@@ -49,7 +49,7 @@ func (p *Painter) Quartz(h worded.Head, of application.QuartzPage) atlas.Drawn {
 		grounds.TitleY = y + at.Under
 	}
 	s.grounds(of.Grounds, grounds)
-	s.others(application.Quartz.Others())
+	s.beside(application.Quartz)
 	return s.Finish(h)
 }
 

@@ -35,7 +35,7 @@ var tiles = [subjects]tile{
 	Timeline:   {"Timeline", "110 moments from 2300 BC"},
 	People:     {"People", "40 makers and thinkers"},
 	Principles: {"Principles", "35, from shadows to atoms"},
-	Laboratory: {"Laboratory", "pendulum, longitude, quartz, gears"},
+	Laboratory: {"Laboratory", "seven experiments to try"},
 }
 
 func (s Subject) String() string { return tiles[s].name }

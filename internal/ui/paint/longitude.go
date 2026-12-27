@@ -31,7 +31,7 @@ func (p *Painter) Longitude(h worded.Head, of application.LongitudePage) atlas.D
 	s.Passages([]string{of.Words}, passage, at.Words)
 	s.grounds(of.Grounds, at.Grounds)
 	s.chart(of.Chart, at.Chart, []labLook{{width: wide, col: theme.Path, dashes: atlas.Dashes{On: on, Off: off}}, {width: wide, col: theme.Black}})
-	s.others(application.Longitude.Others())
+	s.beside(application.Longitude)
 	return s.Finish(h)
 }
 

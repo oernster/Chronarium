@@ -2,6 +2,7 @@ package application
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -27,7 +28,7 @@ const (
 )
 
 func (d *Desk) setting(k Knob, label, value string) Setting {
-	v, limits := *d.page.Laboratory.knob(k), knobSteps[min(k, TeethKnob)].limits
+	v, limits := *d.page.Laboratory.knob(k), d.page.Laboratory.limits(k)
 	s := Setting{Knob: k, Stepper: atlas.Stepper{Label: label, Value: value, Less: v > limits.Least, More: v < limits.Most}}
 	switch {
 	case !s.Less:
@@ -45,31 +46,47 @@ type Grounds struct {
 	Letters, Granted string
 }
 
-// Chart is some curves over two scales that start at 0, with the reader's own point.
+// Either is words with fewer of them for where there is less room.
+type Either struct{ Whole, Brief string }
+
+// Chart is some curves over two scales, with the reader's own point. Above and Below say what is on
+// each side of 0 where the scale up has both.
 type Chart struct {
 	Title      string
 	Across, Up Scale
 	Curves     []Curve
 	Point      [2]float64
 	Says       string // of the point
+
+	Above, Below Either
 }
 
-// Curve is a line of a chart by the units of its scales.
+// Curve is a line of a chart by the units of its scales. Mine is that of what is set; one alone needs
+// no name. At is where its name goes in a chart where the lines meet, else nil.
 type Curve struct {
-	Name   string
+	Name   Either
+	At     *Named
+	Mine   bool
 	Points [][2]float64
 }
 
-// Scale runs from 0 to Most with a mark at every step of it.
-type Scale struct {
-	Most  float64
-	Marks []Mark
+// Named is the place of a name by the units of the scales: its start, else its end.
+type Named struct {
+	Point [2]float64
+	End   bool
 }
 
-// Mark is a place on a scale with what is written there.
+// Scale runs from Least to Most with its marks between.
+type Scale struct {
+	Least, Most float64
+	Marks       []Mark
+}
+
+// Mark is a place on a scale with what is written there. One with no label is a line alone; one that
+// has a Brief label is written with no line, that label where there is less room.
 type Mark struct {
-	At    float64
-	Label string
+	At           float64
+	Label, Brief string
 }
 
 // scaleOf is a scale with so many equal steps, its last mark with a unit.
@@ -83,6 +100,17 @@ func scaleOf(most float64, steps int, unit string) Scale {
 		}
 		s.Marks = append(s.Marks, m)
 	}
+	return s
+}
+
+// balanced is a scale as far below 0 as above it, with so many steps each way.
+func balanced(most float64, steps int, unit string) Scale {
+	up := scaleOf(most, steps, unit)
+	s := Scale{Least: -most, Most: most}
+	for _, m := range slices.Backward(scaleOf(most, steps, "").Marks[1:]) {
+		s.Marks = append(s.Marks, Mark{At: -m.At, Label: figures.Minus + m.Label})
+	}
+	s.Marks = append(s.Marks, up.Marks...)
 	return s
 }
 

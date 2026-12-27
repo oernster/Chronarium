@@ -652,3 +652,7 @@ Whole sentences and figures.
   them. The page of each photograph above leads to that record or tells of it.
 - The proportions of the eight mechanisms that move follow F. J. Britten, The Watch and Clock
   Makers' Handbook, Dictionary and Guide, 1896, which is in the public domain.
+- The country each object is counted under on the map is the one its record names, as it is today; for
+  a few it is from the page of its photograph. One with no single country is on no map.
+- The outlines of the countries are from [Natural Earth](https://www.naturalearthdata.com/)
+  5.1.2 at 1:50 million, in the public domain, with Crimea drawn as part of Ukraine.

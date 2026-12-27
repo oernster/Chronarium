@@ -484,9 +484,10 @@ Each page is drawn in both layouts for the user's approval before it is built. F
 FR-005, FR-011 to FR-018, FR-071 and FR-072 hold for each.
 
 **FR-080 Temperature** (Must, phase 2)
-When the reader chooses a material and a change of temperature, Chronarium shall show how much
-longer the rod grows and how many seconds a day the pendulum loses; it shall say that a real clock
-answers in more ways.
+When the reader chooses a material, a length and a change of temperature of up to 40 °C either way,
+Chronarium shall show how much the rod grows or shrinks and how many seconds a day the clock loses or
+gains; it shall say how many times too large the drawing shows it and that a real clock answers in
+more ways.
 Acceptance: a steel rod at 11.3 parts in a million loses 0.488 s a day for each degree Celsius.
 
 **FR-081 Relativity** (Must, phase 2)
@@ -496,12 +497,14 @@ Acceptance: 3,874 m/s loses 7,214 ns a day; 1 m/s gives a loss above 0.
 
 **FR-082 Sun time and star time** (Must, phase 2)
 When the reader sets a date, a time and a longitude, Chronarium shall show mean and apparent sun
-time and star time with how near they are; it shall not use the tablet's place.
+time and star time with how near they are; it shall not use the tablet's place. In a month too short
+for the day that is set, the day becomes the last of that month.
 Acceptance: twelve dates agree with the United States Naval Observatory within 2 s of time.
 
 **FR-083 Where they were made** (Must, phase 2)
 Chronarium shall draw a map with the countries filled by how many of the objects were made there; it
-shall say that the numbers count this collection.
+shall say that the numbers count this collection. When the reader taps a country, it shall list the
+objects made there.
 Acceptance: an object with no country in its record stands in a list beside the map.
 
 **FR-084 How steady a clock is** (Must, phase 3)
@@ -520,6 +523,10 @@ Acceptance: 23:59:60 on 31 December 2016 is accepted and is one second before mi
 
 | ID | Requirement | Measured by |
 |---|---|---|
+| FR-080 | `application`: `TestARodHasRoomToGrow`, `TestTheRodsChart`, `TestTheTemperature`; `domain/laboratory`: `TestHeat`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
+| FR-081 | `application`: `TestTheRelativity`; `domain/laboratory`: `TestRelativity`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
+| FR-082 | `application`: `TestADayIsOneOfItsMonth`, `TestTheSky`; `domain/laboratory`: `TestTheStars`, `TestTheSundial`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
+| FR-083 | `application`: `TestKeepingAndFindingACountry`, `TestTappingWhereTheyWereMade`, `TestTheWayBackToTheMaps`, `TestWhatIsNotOnTheMap`, `TestWhatStandsBehindTheMaps`, `TestWhereTheyWereMade`; `ui/app`: `TestAnObjectLeadsBackToTheMaps`, `TestWhereOpens`; `tests/fit`: `TestWhereTheyWereMadeFits` |
 | NFR-SPEED-001 | From a tap to the frame handed to AppLoad takes at most 2 seconds on every page; the panel's own redraw is not counted | A timing run on the tablet |
 | NFR-START-001 | A page shows within 5 seconds of launch | Stopwatch on the tablet |
 | NFR-ACCURATE-001 | Every built-in value equals its source's, digit for digit, unit conversions aside | Making the data again, which must give the same files |
@@ -577,7 +584,7 @@ The app's own code is GPL-3.0. Each source keeps its own terms, which NOTICE.md 
 | BIPM's web site | CC BY 4.0 | The definition of the second |
 | IERS list of leap seconds | Public domain | Phase 3 |
 | Britten's handbook of 1896 | Out of copyright | How to set out an escapement |
-| Natural Earth | Public domain | Phase 2's map |
+| Natural Earth | Public domain | The outlines of the map, through reMarkablePro-common; Crimea is drawn as part of Ukraine |
 
 Left out: BIPM's Circular T, whose figures belong to the laboratories that send them; pictures the
 Science Museum Group gives for non-commercial use only; NBS Monograph 155, one of whose authors
@@ -611,11 +618,11 @@ original; FR-027 answers that.
 | Export of personal state | Not offered | Notes and bookmarks are plain files on the tablet, as in the other apps |
 | The Smithsonian through its keyed service | Its open bulk files | No key is needed |
 | Low-rate animation | Stages, one tap apart | No animation on this panel |
-| A map in the first release | In 1.1.0 | Two thirds of the objects are from Western Europe, so it answers little until more are found |
+| A map in the first release | In 1.1.0 | Two thirds of the objects are from Western Europe. The page says that its numbers count this collection |
 
 ## Appendix B: Open questions
 
-None for 1.0.0.
+None.
 
 ## Appendix C: Traceability
 
@@ -669,15 +676,19 @@ None for 1.0.0.
 | FR-062 | `application`: `TestAPrincipleThatMayChangeHasItsDay`, `TestWhatMayChangeHasItsDay` |
 | FR-063 | `application`: `TestAClockWithNoNumber`, `TestTheChart`, `TestTheClockToldOf`; `infrastructure/packed`: `TestWhatIsBuiltIn`; `ui/app`: `TestTheChartOpens`; `ui/layout`: `TestTheChartIsThatOfTheDrawing`; `tests/fit`: `TestTheChartFits` |
 | FR-064 | `application`: `TestTheClockToldOf`; `tests/fit`: `TestTheChartFits` |
-| FR-070 | `application`: `TestNoneBesideAnExperiment`, `TestTheListOfExperiments`; `ui/app`: `TestLaboratoryOpens`; `tests/fit`: `TestLaboratoryFits` |
-| FR-071 | `application`: `TestAStepFromBetweenTwo`, `TestAnExperimentWithNoWords`, `TestReset`, `TestThePendulumsChart`, `TestTheSteps`, `TestWhatAnExperimentStandsOn`; `ui/app`: `TestThePendulumIsSet`; `tests/fit`: `TestEveryStepFits`, `TestLaboratoryFits` |
-| FR-072 | `application`: `TestAKeptExperiment`, `TestTheLimits`; `tests/fit`: `TestLaboratoryFits` |
+| FR-070 | `application`: `TestBeside`, `TestNoneBesideAnExperiment`, `TestTheListOfExperiments`; `ui/app`: `TestLaboratoryOpens`; `tests/fit`: `TestLaboratoryFits` |
+| FR-071 | `application`: `TestAStepFromBetweenTwo`, `TestAnExperimentWithNoWords`, `TestLaterExperimentsWithNoWords`, `TestReset`, `TestThePendulumsChart`, `TestTheSteps`, `TestWhatAnExperimentStandsOn`; `ui/app`: `TestThePendulumIsSet`; `tests/fit`: `TestEveryStepFits`, `TestLaboratoryFits` |
+| FR-072 | `application`: `TestAKeptExperiment`, `TestSettingsThatCannotBe`, `TestTheLimits`; `tests/fit`: `TestLaboratoryFits` |
 | FR-073 | `application`: `TestThePendulum`; `domain/laboratory`: `TestPendulum` |
 | FR-074 | `application`: `TestThePendulum`; `domain/laboratory`: `TestWideSwings` |
 | FR-075 | `application`: `TestTheLongitude`; `domain/laboratory`: `TestLongitude` |
 | FR-076 | `application`: `TestTheQuartz`; `domain/laboratory`: `TestDivider`; `ui/app`: `TestTheOthersAreSet` |
 | FR-077 | `application`: `TestTheGears`, `TestTheTrainAsItIsDrawn`; `domain/laboratory`: `TestTheTeethMeshWithoutClash`, `TestTheWheelsStandInARow`, `TestTrains`; `ui/app`: `TestTheOthersAreSet`; `tests/fit`: `TestEveryTrainFits` |
 | FR-078 | `application`: `TestTheGears`; `domain/laboratory`: `TestTrains` |
+| FR-080 | `application`: `TestARodHasRoomToGrow`, `TestTheRodsChart`, `TestTheTemperature`; `domain/laboratory`: `TestHeat`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
+| FR-081 | `application`: `TestTheRelativity`; `domain/laboratory`: `TestRelativity`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
+| FR-082 | `application`: `TestADayIsOneOfItsMonth`, `TestTheSky`; `domain/laboratory`: `TestTheStars`, `TestTheSundial`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
+| FR-083 | `application`: `TestKeepingAndFindingACountry`, `TestTappingWhereTheyWereMade`, `TestTheWayBackToTheMaps`, `TestWhatIsNotOnTheMap`, `TestWhatStandsBehindTheMaps`, `TestWhereTheyWereMade`; `ui/app`: `TestAnObjectLeadsBackToTheMaps`, `TestWhereOpens`; `tests/fit`: `TestWhereTheyWereMadeFits` |
 | NFR-SPEED-001 | `tests/speed`, run on the tablet |
 | NFR-START-001 | by hand on the tablet |
 | NFR-ACCURATE-001 | `cmd/packchronarium` against the sources themselves |

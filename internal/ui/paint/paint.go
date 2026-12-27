@@ -17,7 +17,7 @@ import (
 // Credits are what About says the atlas ships from others (FR-003).
 var Credits = []screens.Credit{
 	{Project: "Kinds, moments, people, principles: Wikipedia", Terms: "CC BY-SA 4.0"},
-	{Project: "Time standards: NIST and the US Naval Observatory", Terms: "Public domain"},
+	{Project: "Time standards: NIST and USNO. Outlines: Natural Earth", Terms: "Public domain"},
 	{Project: "The second: BIPM", Terms: "CC BY 4.0"},
 	{Project: "Objects: the records of their museums", Terms: "Named with each"},
 	{Project: "Photographs: museums and Wikimedia Commons", Terms: "Credited with each"},

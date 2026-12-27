@@ -46,11 +46,15 @@ func (t objectTopic) Credits() string {
 func (t objectTopic) Enter() { t.page.Collection.View = Families }
 
 // Lead goes from picking an object back to those side by side, from any other of these pages to
-// the list of the objects.
+// the list of the objects: beside the maps where that is the one
+// there and it holds the object.
 func (t objectTopic) Lead() {
-	if at := &t.page.Collection; at.View == PickObject {
+	switch at := &t.page.Collection; {
+	case at.View == PickObject:
 		at.View = SideBySide
-	} else {
+	case at.Among.Listing == MadeIn && t.Collection.Objects.One(at.Object).Country == at.Among.ID:
+		t.where(at.Among.ID, at.Among.ID == "")
+	default:
 		at.View = AllObjects
 	}
 }

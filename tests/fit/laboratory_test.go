@@ -35,6 +35,9 @@ var experiments = []experiment{
 	{application.Longitude, []application.Knob{application.RateKnob, application.DaysKnob, application.LatitudeKnob}, func(r rig) atlas.Drawn { return r.p.Longitude(r.Head(), r.TheLongitude()) }},
 	{application.Quartz, []application.Knob{application.PlaceKnob}, func(r rig) atlas.Drawn { return r.p.Quartz(r.Head(), r.TheQuartz()) }},
 	{application.Gears, []application.Knob{application.TeethKnob, application.TeethKnob + 1, application.TeethKnob + 2, application.TeethKnob + 3, application.WheelsKnob}, func(r rig) atlas.Drawn { return r.p.Gears(r.Head(), r.TheGears()) }},
+	{application.Temperature, []application.Knob{application.WarmerKnob, application.RodKnob}, func(r rig) atlas.Drawn { return r.p.Temperature(r.Head(), r.TheTemperature()) }},
+	{application.Relativity, []application.Knob{application.HeightKnob, application.SpeedKnob}, func(r rig) atlas.Drawn { return r.p.Relativity(r.Head(), r.TheRelativity()) }},
+	{application.Sky, []application.Knob{application.DayKnob, application.MonthKnob, application.YearKnob, application.HourKnob, application.MinuteKnob, application.EastKnob}, func(r rig) atlas.Drawn { return r.p.Sky(r.Head(), r.TheSky()) }},
 }
 
 // FR-070, FR-071, FR-072: the list fits, as does the page of each experiment with every setting at
@@ -71,6 +74,11 @@ func (r rig) extremes(e experiment, from int, what string) {
 		for _, one := range []bool{true, false} {
 			r.ShareArbor(one)
 			r.Fits(fmt.Sprint(what, " shared: ", one), e.draw(r))
+		}
+	case application.Temperature:
+		for rod := range laboratory.Rods {
+			r.MakeRod(rod)
+			r.Fits(what+" of "+rod.String(), e.draw(r))
 		}
 	default:
 		r.Fits(what, e.draw(r))

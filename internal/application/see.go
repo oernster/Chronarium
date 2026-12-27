@@ -49,6 +49,6 @@ func (d *Desk) SeeExperiment(v LaboratoryView) {
 
 // Experiment is the page of the one that a principle names; false for none.
 func Experiment(id string) (LaboratoryView, bool) {
-	v, ok := map[string]LaboratoryView{"pendulum": Pendulum, "longitude": Longitude, "quartz": Quartz, "gears": Gears}[id]
+	v, ok := map[string]LaboratoryView{"pendulum": Pendulum, "longitude": Longitude, "quartz": Quartz, "gears": Gears, "temperature": Temperature, "relativity": Relativity, "sky": Sky}[id]
 	return v, ok
 }

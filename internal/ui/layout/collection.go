@@ -13,6 +13,7 @@ type Collection struct {
 	Keeps  atlas.Column
 	Kind   OneKind
 	Choose Choose
+	Where  Where
 	None   atlas.Column // where it is said that no object fits
 }
 
@@ -69,6 +70,7 @@ func (g *Geometry) collection() {
 	c.None = atlas.Column{X: atlas.Side, Room: g.Width - atlas.Side - atlas.Side, TitleY: noneDown}
 	c.Kind.place(g)
 	c.Choose.place(g)
+	c.Where.place(g)
 }
 
 // FamilyCards are the places of the families, of which there are n.

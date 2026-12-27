@@ -17,4 +17,10 @@ func laboratoryShots(add adds, p *paint.Painter, d *application.Desk) {
 	add("quartz", p.Quartz(d.Head(), d.TheQuartz()))
 	d.SeeExperiment(application.Gears)
 	add("gears", p.Gears(d.Head(), d.TheGears()))
+	d.SeeExperiment(application.Temperature)
+	add("temperature", p.Temperature(d.Head(), d.TheTemperature()))
+	d.SeeExperiment(application.Relativity)
+	add("relativity", p.Relativity(d.Head(), d.TheRelativity()))
+	d.SeeExperiment(application.Sky)
+	add("sky", p.Sky(d.Head(), d.TheSky()))
 }

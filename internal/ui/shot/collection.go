@@ -39,6 +39,14 @@ func collectionShots(add adds, p *paint.Painter, d *application.Desk) {
 	d.SeeObjects(application.EveryObject)
 	replica := slices.IndexFunc(d.TheObjects().Of, func(c application.ObjectCard) bool { return c.Notice == "Replica" })
 	add("objects", p.Objects(d.Head(), d.TheObjects(), replica/each))
+	where := p.Geometry().Collection.Where
+	rooms := application.WhereRooms{World: where.World.Size(), Europe: where.Europe.Size()}
+	d.SeeWhere(false)
+	add("where-made", p.Where(d.Head(), d.TheWhere(rooms), 0))
+	d.SeeLandAt(0)
+	add("where-made-country", p.Where(d.Head(), d.TheWhere(rooms), 0))
+	d.SeeWhere(true)
+	add("where-made-off", p.Where(d.Head(), d.TheWhere(rooms), 0))
 	d.StartChoosing()
 	chooses(d, drawnChoice)
 	add("choose", p.ChooseObjects(d.Head(), d.TheChoices(), 0))

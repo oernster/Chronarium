@@ -7,6 +7,7 @@ package application
 import (
 	"remarkablepro-common/application/atlas"
 	"remarkablepro-common/application/logging"
+	"remarkablepro-common/domain/countries"
 
 	"chronarium/internal/domain/collection"
 	"chronarium/internal/domain/mechanisms"
@@ -22,6 +23,7 @@ type Sources struct {
 	Past       *past.Line
 	People     *people.All
 	Principles *principles.List
+	Outlines   *countries.Outlines
 }
 
 // Desk is what is showing. Only the run loop uses it.

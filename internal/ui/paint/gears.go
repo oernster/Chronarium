@@ -36,7 +36,7 @@ func (p *Painter) Gears(h worded.Head, of application.GearsPage) atlas.Drawn {
 	s.Barred(at.Bar, "Speed and turning force, wheel by wheel")
 	s.wheelByWheel(of, at.Table)
 	s.grounds(of.Grounds, at.Grounds)
-	s.others(application.Gears.Others())
+	s.beside(application.Gears)
 	return s.Finish(h)
 }
 

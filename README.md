@@ -34,15 +34,18 @@ wonders how a clock works, who made it and how time came to be measured.
 
 - **Collection:** 246 objects from open museum collections, each with
   its photograph. Choose them by family, place, century or museum; put two or
-  three side by side. A replica, a model or a drawing says that it is one.
+  three side by side. A replica, a model or a drawing says that it is one. A map shows where
+  90 of them were made; the rest, with no single country recorded here, stand in a list beside it.
 - **Mechanisms:** 24 of them, from water kept at one level to atoms held by light. Eight are
   drawn stage by stage: tap from one to the next and see which tooth touches what.
 - **Timeline:** 110 moments from 2300 BC. Where sources give different dates, both are shown.
 - **People:** 40 makers and thinkers with 14 institutions.
 - **Principles:** 35, from the shadow of a stick to the second as it is defined now, with a chart
   of how well 17 clocks have kept time.
-- **Laboratory:** a pendulum anywhere on Earth, longitude from a clock at sea, a quartz crystal
-  counted down to one beat a second and a train of gears.
+- **Laboratory:** seven experiments. A pendulum on the Earth, the Moon or Mars, longitude from a
+  clock at sea, a quartz crystal counted down to one beat a second, a train of gears, a pendulum
+  rod as it warms, what height and speed do to a clock, then sun time and star time for a date
+  and a longitude you set.
 - **Object of the day** on the front page.
 - **Find** any of them by name, accents or not.
 - **Notes by hand** about any one object, mechanism, moment, person or principle.
@@ -68,6 +71,7 @@ this page, as Wikipedia asks.
 | Screen | AppLoad's qtfb, through [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common) |
 | Objects and their photographs | the open collections of [The Metropolitan Museum of Art](https://www.metmuseum.org/art/collection), the [Smithsonian](https://www.si.edu/openaccess), the [Rijksmuseum](https://www.rijksmuseum.nl/en), the [J. Paul Getty Museum](https://www.getty.edu/projects/open-content-program/), the [Cleveland Museum of Art](https://www.clevelandart.org/open-access) and the [Walters Art Museum](https://art.thewalters.org); [Wellcome Collection](https://wellcomecollection.org); [Wikimedia Commons](https://commons.wikimedia.org). [SOURCES.md](SOURCES.md) names each maker |
 | Kinds, mechanisms, moments, people and principles | sentences of [Wikipedia](https://en.wikipedia.org), each at a recorded revision; sentences of [NIST](https://www.nist.gov) |
+| Outlines of countries | [Natural Earth](https://www.naturalearthdata.com), through reMarkablePro-common |
 | Drawings of escapements | set out as F. J. Britten's handbook of 1896 tells |
 | Articles | Wikipedia's MediaWiki API and Wikimedia Commons |
 | Fonts | DejaVu Sans and DejaVu Serif, embedded |

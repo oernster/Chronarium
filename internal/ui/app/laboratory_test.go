@@ -32,14 +32,26 @@ func (p drawn) Gears(h worded.Head, of application.GearsPage) atlas.Drawn {
 	return p.Said(p.Painter.Gears(h, of), "gears: %d wheels, shared %v, %s", len(of.Teeth), of.Shared, of.Teeth[1].Value)
 }
 
+func (p drawn) Temperature(h worded.Head, of application.TemperaturePage) atlas.Drawn {
+	return p.Said(p.Painter.Temperature(h, of), "temperature: %v, %s, %s", of.Rod, of.Warmer.Value, of.Long.Value)
+}
+
+func (p drawn) Relativity(h worded.Head, of application.RelativityPage) atlas.Drawn {
+	return p.Said(p.Painter.Relativity(h, of), "relativity: %s, %s", of.Higher.Setting.Value, of.Faster.Setting.Value)
+}
+
+func (p drawn) Sky(h worded.Head, of application.SkyPage) atlas.Drawn {
+	return p.Said(p.Painter.Sky(h, of), "sky: %s %s %s, %s", of.Day.Value, of.Month.Value, of.Year.Value, of.East.Value)
+}
+
 // FR-001, FR-008, FR-070: the subject opens from its tile on the list, turns with the tablet and
 // leads to every experiment and back.
 func TestLaboratoryOpens(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 4")
+	r.Sees("laboratory: 7")
 	r.Screen.Turn(t, surface.Landscape)
-	r.Sees("laboratory: 4")
+	r.Sees("laboratory: 7")
 	r.Does(paint.SeeExperiment, int(application.Pendulum))
 	r.Sees("pendulum: 1 m, 30°, Earth, 2 s")
 	r.Does(paint.SeeExperiment, int(application.Longitude))
@@ -48,8 +60,16 @@ func TestLaboratoryOpens(t *testing.T) {
 	r.Sees("quartz: 5 times of 15")
 	r.Does(paint.SeeExperiment, int(application.Gears))
 	r.Sees("gears: 4 wheels, shared true, 36")
+	r.Does(paint.SeeExperiment, int(application.Temperature))
+	r.Sees("temperature: Steel, 10 °C, 1 m")
+	r.Does(paint.SeeExperiment, int(application.Relativity))
+	r.Sees("relativity: 1000 m, 3874 m/s")
+	r.Does(paint.SeeExperiment, int(application.Sky))
+	r.Sees("sky: 3 November 2024, 0°")
+	r.Does(paint.SeeExperiment, int(application.Pendulum))
+	r.Sees("pendulum: 1 m, 30°, Earth, 2 s")
 	r.Does(atlas.Go, atlas.NavFirst)
-	r.Sees("laboratory: 4")
+	r.Sees("laboratory: 7")
 	r.Does(atlas.Go, atlas.NavContents)
 	r.Sees("front")
 }
@@ -59,7 +79,7 @@ func TestLaboratoryOpens(t *testing.T) {
 func TestThePendulumIsSet(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 4")
+	r.Sees("laboratory: 7")
 	r.Does(paint.SeeExperiment, int(application.Pendulum))
 	r.Sees("pendulum: 1 m, 30°, Earth, 2 s")
 	r.Does(paint.StepMore, int(application.LengthKnob))
@@ -79,7 +99,7 @@ func TestThePendulumIsSet(t *testing.T) {
 func TestTheOthersAreSet(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 4")
+	r.Sees("laboratory: 7")
 	r.Does(paint.SeeExperiment, int(application.Quartz))
 	r.Sees("quartz: 5 times of 15")
 	r.Does(paint.HalveTo, 15)
@@ -94,4 +114,26 @@ func TestTheOthersAreSet(t *testing.T) {
 	r.Sees("gears: 4 wheels, shared true, 38")
 	r.Does(paint.StepLess, int(application.WheelsKnob))
 	r.Sees("gears: 3 wheels, shared true, 38")
+}
+
+// FR-080, FR-081, FR-082: a rod is chosen by its button; the arrows change the warmth, the height
+// and the date.
+func TestTheLatestAreSet(t *testing.T) {
+	t.Parallel()
+	r := opened(t, application.Laboratory)
+	r.Sees("laboratory: 7")
+	r.Does(paint.SeeExperiment, int(application.Temperature))
+	r.Sees("temperature: Steel, 10 °C, 1 m")
+	r.Does(paint.ChooseRod, int(laboratory.FirWood))
+	r.Sees("temperature: Fir wood, 10 °C, 1 m")
+	r.Does(paint.StepMore, int(application.WarmerKnob))
+	r.Sees("temperature: Fir wood, 15 °C, 1 m")
+	r.Does(paint.SeeExperiment, int(application.Relativity))
+	r.Sees("relativity: 1000 m, 3874 m/s")
+	r.Does(paint.StepMore, int(application.HeightKnob))
+	r.Sees("relativity: 2000 m, 3874 m/s")
+	r.Does(paint.SeeExperiment, int(application.Temperature))
+	r.Sees("temperature: Fir wood, 15 °C, 1 m")
+	r.Does(paint.SeeExperiment, int(application.Gears))
+	r.Sees("gears: 4 wheels, shared true, 36")
 }

@@ -74,7 +74,7 @@ func (s PendulumSet) chart(period float64) Chart {
 	c := Chart{Title: "Period against length, swing " + inDegrees(s.Swing), Across: across, Point: [2]float64{float64(inMetres(s.Centimetres)), period}, Says: inSeconds(laboratory.Seconds(period))}
 	most := 0.0
 	for w := range laboratory.Worlds {
-		curve := Curve{Name: w.String(), Points: [][2]float64{{}}}
+		curve := Curve{Name: Either{w.String(), w.String()}, Mine: w == s.World, Points: [][2]float64{{}}}
 		for i := range points { // nearer to each other where it is steep
 			part := float64(i+1) / points
 			long := across.Most * part * part
