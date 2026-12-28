@@ -1,10 +1,9 @@
 # Chronarium
 
-![The front page in landscape: the object of the day beside the six ways into the museum](cmd/screenshot/testdata/chronarium-front-landscape.png)
+![The front page in landscape: the object of the day beside the six ways into the museum](docs/chronarium-front-landscape.png)
 
 *The app's own screens, drawn by `cmd/screenshot`. Held the other way round, the
-tablet shows the [portrait page](cmd/screenshot/testdata/chronarium-front-portrait.png).
-Grey boxes stand where the app shows photographs.*
+tablet shows the [portrait page](docs/chronarium-front-portrait.png).*
 
 A museum of timekeeping for the reMarkable Paper Pro, from shadows on the ground to clocks of
 light. Its words, records and photographs are built in, so it needs no network.
