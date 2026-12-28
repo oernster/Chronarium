@@ -96,7 +96,7 @@ func TestARecord(t *testing.T) {
 }
 
 // listed is a list with the first steps, the last one and the day it ends.
-var listed = LeapList{Steps: []LeapStep{{day(1972, time.January, 1), 10}, {day(1980, time.January, 1), 19}, {day(2015, time.July, 1), 36}, {day(2017, time.January, 1), 37}}, Ends: day(2027, time.June, 28)}
+var listed = LeapList{Steps: []LeapStep{{day(1972, time.January, 1), 10}, {day(1980, time.January, 1), 19}, {day(2015, time.July, 1), 36}, {day(2017, time.January, 1), 37}}, Ends: day(2027, time.June, 28), Continuous: day(2027, time.May, 20)}
 
 // FR-085: the leap second of 31 December 2016 is one second before midnight on every scale.
 func TestALeapSecond(t *testing.T) {
@@ -122,7 +122,7 @@ func TestALeapSecond(t *testing.T) {
 	}
 }
 
-// FR-085: before the list and from the day it ends nothing is known; GPS time begins at midnight on
+// FR-085: before the list nothing is known; after it the last count stays. GPS time begins at midnight on
 // 6 January 1980, 19 seconds behind TAI.
 func TestWhereTheListEnds(t *testing.T) {
 	t.Parallel()
@@ -133,8 +133,8 @@ func TestWhereTheListEnds(t *testing.T) {
 		shown int
 	}{
 		{TAI, day(1971, time.December, 31), NotKnown, 0}, {TAI, day(1972, time.January, 1), Shown, 10}, {TT, day(1972, time.January, 1), Shown, 42}, {GPS, day(1972, time.January, 1), NotBegun, 0},
-		{GPS, day(1980, time.January, 5), NotBegun, 0}, {GPS, day(1980, time.January, 6), Shown, 0}, {TAI, day(2027, time.June, 27), Shown, 37}, {TAI, day(2027, time.June, 28), NotKnown, 0},
-		{GPS, day(2028, time.January, 1), NotKnown, 0}, {UTC, day(2028, time.January, 1), Shown, 0},
+		{GPS, day(1980, time.January, 5), NotBegun, 0}, {GPS, day(1980, time.January, 6), Shown, 0}, {TAI, day(2027, time.June, 27), Shown, 37}, {TAI, day(2027, time.June, 28), Shown, 37},
+		{GPS, day(2028, time.January, 1), Shown, 18}, {TT, day(2100, time.December, 31), Shown, 69}, {UTC, day(2028, time.January, 1), Shown, 0},
 	} {
 		if got, is := listed.On(c.on, Instant{Day: c.day}); is != c.is || got.Second != c.shown {
 			t.Errorf("%v on %v: %v, %v", c.on, c.day, got, is)

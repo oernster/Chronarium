@@ -203,7 +203,7 @@ func (d *Desk) TheTimeScales() TimeScalesPage {
 		Leap: d.leapStepper(at),
 		Grounds: Grounds{
 			Formulas: []string{"TAI = UTC + n", "TT = TAI + 32.184 s", "GPS = TAI − 19 s"},
-			Granted:  fmt.Sprintf("n is from the list, which runs from %s to %s; outside it the page says not known. GPS time begins on %s.", leaps.Steps[0].From.Format(dayWords), leaps.Ends.Format(dayWords), laboratory.GPSBegins.Format(dayWords)),
+			Granted:  d.granted(),
 		},
 		Chart: d.stair(at),
 	}
@@ -226,9 +226,18 @@ func (d *Desk) TheTimeScales() TimeScalesPage {
 	return page
 }
 
-// stair is how far TAI is ahead of UTC through the years, with what is not known on either side.
+// granted is what the page takes for granted.
+func (d *Desk) granted() string {
+	leaps := d.Readings.Leaps
+	return fmt.Sprintf("n is from the list, which begins on %s; before it the page says not known. From %s on, UTC has no leap seconds. GPS time begins on %s.",
+		leaps.Steps[0].From.Format(dayWords), leaps.Continuous.Format(dayWords), laboratory.GPSBegins.Format(dayWords))
+}
+
+// stair is how far TAI is ahead of UTC through the years, with what is not known before the list
+// and the time that has no leap seconds.
 func (d *Desk) stair(at laboratory.Instant) Chart {
-	const first, last, by, most, steps = 1950, 2050, 25, 40, 4
+	const first, by, most, steps = 1900, 50, 40, 4
+	last := float64(InstantYears.Most)
 	leaps := d.Readings.Leaps
 	year := func(day dates.Date) float64 {
 		starts := dates.Date{Year: day.Year, Month: time.January, Day: 1}
@@ -238,7 +247,7 @@ func (d *Desk) stair(at laboratory.Instant) Chart {
 		Title: "Seconds that TAI is ahead of UTC, by year", Brief: "Seconds TAI leads UTC, by year",
 		Across: Scale{Least: first, Most: last}, Up: scaleOf(most, steps, ""),
 	}
-	for y := first; y <= last; y += by {
+	for y := first; y <= InstantYears.Most; y += by {
 		c.Across.Marks = append(c.Across.Marks, Mark{At: float64(y), Label: strconv.Itoa(y)})
 	}
 	line := Curve{Mine: true}
@@ -250,10 +259,9 @@ func (d *Desk) stair(at laboratory.Instant) Chart {
 		n = s.Ahead
 		line.Points = append(line.Points, [2]float64{year(s.From), float64(n)})
 	}
-	line.Points = append(line.Points, [2]float64{year(leaps.Ends), float64(n)})
+	line.Points = append(line.Points, [2]float64{last, float64(n)})
 	c.Curves = []Curve{line}
-	const notKnown = "not known"
-	c.Bands = []Band{{From: first, To: line.Points[0][0], Says: notKnown}, {From: year(leaps.Ends), To: last, Says: notKnown}}
+	c.Bands = []Band{{From: first, To: line.Points[0][0], Says: "not known"}, {From: year(leaps.Continuous), To: last, Says: "no leap seconds", Open: true}}
 	ahead, known := leaps.Ahead(at.Day)
 	c.Point, c.Says = [2]float64{year(at.Day), float64(ahead)}, strconv.Itoa(ahead)+" s"
 	if !known {

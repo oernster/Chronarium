@@ -165,7 +165,7 @@ func (s *sheet) saidBy(names []string, at image.Point, room int) {
 }
 
 // near draws the moments about one in time where its own words leave room for them.
-func (s *sheet) near(of []application.TimelineRow, r image.Rectangle) {
+func (s *sheet) near(of []worded.Happened, r image.Rectangle) {
 	const over, least, apart, twoAt = 40, 1000, 40, 2000 // how wide a cell must be; how wide two are
 	g := s.g.Timeline
 	across := 1
@@ -178,14 +178,14 @@ func (s *sheet) near(of []application.TimelineRow, r image.Rectangle) {
 		return
 	}
 	some := slices.Clone(of[:min(len(of), across*down)])
-	slices.SortFunc(some, func(a, b application.TimelineRow) int { return cmp.Compare(a.At, b.At) })
+	slices.SortFunc(some, func(a, b worded.Happened) int { return cmp.Compare(a.At, b.At) })
 	s.Barred(image.Rect(r.Min.X, r.Min.Y, r.Max.X, r.Min.Y+atlas.HeadBar), "Before and after it")
 	r.Min.Y += atlas.HeadBar
 	r.Max.Y = r.Min.Y + down*g.Cell
 	for i, column := range atlas.Grid(r, across, 1, apart) {
 		for j, cell := range atlas.Grid(column, 1, down, 0) {
 			if at := i*down + j; at < len(some) {
-				s.momentCell(cell, some[at], g.First)
+				s.Happened(cell, some[at], g.First, SeeMoment)
 			}
 		}
 	}
@@ -198,8 +198,8 @@ func (s *sheet) stands(of application.MomentPage) {
 	x, w := s.g.Across()
 	s.Label(of.Stands, image.Pt(x, g.StandsY), w, atlas.KeyPx, canvas.SansBold, canvas.Start)
 	s.Label("One step is", image.Pt(x, g.Stands.StepY), g.Stands.Box.Min.X-x, atlas.LeastPx, canvas.Sans, canvas.Start)
-	t, y := along(g.Stands, of.Spans), float64(g.Stands.Box.Min.Y+g.Stands.Box.Max.Y)/2
-	s.paced(t, g.Stands)
-	s.marked(t, of.Years, y, reach, wide)
-	s.disced(t.at(of.Year), y, round)
+	mid := g.Stands.Box.Min.Y + g.Stands.Box.Dy()/2
+	s.Paced(g.Stands, of.Pace)
+	s.Marked(g.Stands, of.Pace, of.Years, mid, reach, wide)
+	s.Disced(g.Stands, of.Pace, of.Year, mid, round)
 }

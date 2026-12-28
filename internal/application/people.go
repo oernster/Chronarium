@@ -36,9 +36,9 @@ func (t peopleTopic) Basis() string { return sourced }
 func (t peopleTopic) Heading() string {
 	switch t.page.People.View {
 	case OnePerson:
-		return cutTo(t.person().Name, headLetters)
+		return atlas.Shortened(t.person().Name, headLetters)
 	case OneInstitution:
-		return cutTo(t.institution().Name, headLetters)
+		return atlas.Shortened(t.institution().Name, headLetters)
 	}
 	return People.String()
 }

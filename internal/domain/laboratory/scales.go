@@ -49,11 +49,14 @@ type LeapStep struct {
 	Ahead int
 }
 
-// LeapList is every step up to the day the list ends, from which on it says nothing.
+// LeapList is every step up to the day the list ends, from which on it says nothing. Continuous is
+// the day from which UTC has no leap second any more, as Decided says.
 type LeapList struct {
-	Steps []LeapStep
-	Ends  dates.Date
-	From  cited.Source
+	Steps      []LeapStep
+	Ends       dates.Date
+	From       cited.Source
+	Continuous dates.Date
+	Decided    cited.Source
 }
 
 // Leaps are the days that ended with a leap second.
@@ -66,11 +69,9 @@ func (l LeapList) Leaps() (out []dates.Date) {
 	return out
 }
 
-// Ahead is how many seconds TAI is ahead of UTC on a day; false where the list does not say.
+// Ahead is how many seconds TAI is ahead of UTC on a day; false before the list. After it the last
+// count stays, since UTC is continuous before the list ends.
 func (l LeapList) Ahead(day dates.Date) (n int, known bool) {
-	if !l.Ends.After(day) {
-		return 0, false
-	}
 	for _, s := range l.Steps {
 		if s.From.After(day) {
 			break

@@ -1,5 +1,9 @@
 package application
 
+import (
+	"remarkablepro-common/application/atlas"
+)
+
 import "chronarium/internal/domain/laboratory"
 
 // Knob is one of the settings that arrows change.
@@ -36,68 +40,43 @@ const (
 	TeethKnob
 )
 
-// rung is how far a tap goes until a setting is as large as To.
-type rung struct{ to, by int }
-
-// ladder is how far a tap goes, finer for the small, so that either limit is a few taps away.
-type ladder []rung
-
-// after is the setting one tap on from v, down where way is below 0: always a whole number of
-// steps from 0, whatever v was.
-func (l ladder) after(v, way int) int {
-	if v < 0 || v == 0 && way < 0 {
-		return -l.after(-v, -way)
-	}
-	by := l[len(l)-1].by
-	for _, r := range l {
-		if v < r.to || v == r.to && way < 0 {
-			by = r.by
-			break
-		}
-	}
-	if way < 0 {
-		return (v - 1) / by * by
-	}
-	return (v/by + 1) * by
-}
-
 // lengths is how a rod gets longer, in centimetres.
-var lengths = ladder{{100, 5}, {200, 10}, {500, 50}}
+var lengths = atlas.Ladder{{100, 5}, {200, 10}, {500, 50}}
 
 // speeds has five steps for each ten times as fast, then more of them near the speed of light.
-func speeds() (out ladder) {
+func speeds() (out atlas.Ladder) {
 	const ten, first, then, fast, near = 10, 2, 2, 100_000_000, 25_000_000
 	for by := 1; by < fast; by *= ten {
-		out = append(out, rung{first * by, by}, rung{ten * by, then * by})
+		out = append(out, [2]int{first * by, by}, [2]int{ten * by, then * by})
 	}
-	return append(out, rung{SpeedLimits.Most, near})
+	return append(out, [2]int{SpeedLimits.Most, near})
 }
 
 // The steps of each knob, a wheel's teeth last. Those of an instant go by the calendar instead.
 var knobSteps = [...]struct {
 	limits Limits
-	ladder ladder
+	ladder atlas.Ladder
 }{
 	LengthKnob:   {LengthLimits, lengths},
-	SwingKnob:    {SwingLimits, ladder{{10, 1}, {90, 5}}},
-	TenthsKnob:   {TenthsLimits, ladder{{20, 1}, {50, 5}, {100, 10}}},
-	RateKnob:     {RateLimits, ladder{{10, 1}, {50, 5}, {100, 10}}},
-	DaysKnob:     {DaysLimits, ladder{{10, 1}, {100, 5}}},
-	LatitudeKnob: {LatitudeLimits, ladder{{80, 5}}},
-	PlaceKnob:    {PlaceLimits, ladder{{16, 1}}},
-	WheelsKnob:   {WheelsLimits, ladder{{4, 1}}},
-	WarmerKnob:   {WarmerLimits, ladder{{10, 1}, {40, 5}}},
+	SwingKnob:    {SwingLimits, atlas.Ladder{{10, 1}, {90, 5}}},
+	TenthsKnob:   {TenthsLimits, atlas.Ladder{{20, 1}, {50, 5}, {100, 10}}},
+	RateKnob:     {RateLimits, atlas.Ladder{{10, 1}, {50, 5}, {100, 10}}},
+	DaysKnob:     {DaysLimits, atlas.Ladder{{10, 1}, {100, 5}}},
+	LatitudeKnob: {LatitudeLimits, atlas.Ladder{{80, 5}}},
+	PlaceKnob:    {PlaceLimits, atlas.Ladder{{16, 1}}},
+	WheelsKnob:   {WheelsLimits, atlas.Ladder{{4, 1}}},
+	WarmerKnob:   {WarmerLimits, atlas.Ladder{{10, 1}, {40, 5}}},
 	RodKnob:      {LengthLimits, lengths},
-	HeightKnob:   {HeightLimits, ladder{{10, 1}, {100, 10}, {1000, 100}, {10_000, 1000}}},
+	HeightKnob:   {HeightLimits, atlas.Ladder{{10, 1}, {100, 10}, {1000, 100}, {10_000, 1000}}},
 	SpeedKnob:    {SpeedLimits, speeds()},
-	DayKnob:      {DayLimits, ladder{{31, 1}}},
-	MonthKnob:    {MonthLimits, ladder{{12, 1}}},
-	YearKnob:     {YearLimits, ladder{{2100, 1}}},
-	HourKnob:     {HourLimits, ladder{{23, 1}}},
-	MinuteKnob:   {MinuteLimits, ladder{{55, 5}}},
-	EastKnob:     {EastLimits, ladder{{20, 1}, {180, 5}}},
-	AverageKnob:  {AverageLimits, ladder{{AverageLimits.Most, 1}}},
-	TeethKnob:    {TeethLimits, ladder{{24, 1}, {60, 2}, {120, 4}}},
+	DayKnob:      {DayLimits, atlas.Ladder{{31, 1}}},
+	MonthKnob:    {MonthLimits, atlas.Ladder{{12, 1}}},
+	YearKnob:     {YearLimits, atlas.Ladder{{2100, 1}}},
+	HourKnob:     {HourLimits, atlas.Ladder{{23, 1}}},
+	MinuteKnob:   {MinuteLimits, atlas.Ladder{{55, 5}}},
+	EastKnob:     {EastLimits, atlas.Ladder{{20, 1}, {180, 5}}},
+	AverageKnob:  {AverageLimits, atlas.Ladder{{AverageLimits.Most, 1}}},
+	TeethKnob:    {TeethLimits, atlas.Ladder{{24, 1}, {60, 2}, {120, 4}}},
 }
 
 // knob is where a setting is kept.
@@ -167,7 +146,7 @@ func (d *Desk) Change(k Knob, way int) {
 	}
 	at := &d.page.Laboratory
 	v := at.knob(k)
-	*v = at.limits(k).Within(knobSteps[min(k, TeethKnob)].ladder.after(*v, way))
+	*v = at.limits(k).Within(knobSteps[min(k, TeethKnob)].ladder.After(*v, way))
 	at.Sky.Day = min(at.Sky.Day, at.Sky.days())
 }
 

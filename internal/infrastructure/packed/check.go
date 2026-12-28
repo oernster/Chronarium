@@ -103,5 +103,6 @@ func (a All) check() error {
 		}
 		c.held(LeapsFile, "an end after its steps", a.Readings.Leaps.Ends.After(s.From))
 	}
+	c.held(LeapsFile, "a time without leap seconds before the list ends", len(a.Readings.Leaps.Steps) == 0 || !a.Readings.Leaps.Continuous.After(a.Readings.Leaps.Ends))
 	return errors.Join(c.wrong...)
 }

@@ -5,15 +5,14 @@ package packed
 
 import (
 	"embed"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"image"
 	"io/fs"
 	"path"
 
 	"remarkablepro-common/domain/countries"
 	outlines "remarkablepro-common/infrastructure/countries"
+	"remarkablepro-common/infrastructure/packing"
 	"remarkablepro-common/infrastructure/photographs"
 
 	"chronarium/internal/domain/collection"
@@ -89,8 +88,8 @@ func Read(in fs.FS) (All, error) {
 		cs  []principles.Clock
 		lab laboratory.Readings
 	)
-	if err := errors.Join(read(in, FamiliesFile, &fs), read(in, KindsFile, &ks), read(in, ObjectsFile, &os), read(in, MechanismsFile, &ws), read(in, MomentsFile, &ms),
-		read(in, PeopleFile, &ps), read(in, InstitutionsFile, &is), read(in, PrinciplesFile, &rs), read(in, ClocksFile, &cs), read(in, RecordFile, &lab.Record), read(in, LeapsFile, &lab.Leaps)); err != nil {
+	if err := errors.Join(packing.List(in, FamiliesFile, &fs, ErrData), packing.List(in, KindsFile, &ks, ErrData), packing.List(in, ObjectsFile, &os, ErrData), packing.List(in, MechanismsFile, &ws, ErrData), packing.List(in, MomentsFile, &ms, ErrData),
+		packing.List(in, PeopleFile, &ps, ErrData), packing.List(in, InstitutionsFile, &is, ErrData), packing.List(in, PrinciplesFile, &rs, ErrData), packing.List(in, ClocksFile, &cs, ErrData), packing.List(in, RecordFile, &lab.Record, ErrData), packing.List(in, LeapsFile, &lab.Leaps, ErrData)); err != nil {
 		return All{}, err
 	}
 	drawings := map[string]*mechanisms.Drawing{}
@@ -99,7 +98,7 @@ func Read(in fs.FS) (All, error) {
 			continue
 		}
 		d := &mechanisms.Drawing{}
-		if err := read(in, path.Join(Geometry, m.ID+ending), d); err != nil {
+		if err := packing.List(in, path.Join(Geometry, m.ID+ending), d, ErrData); err != nil {
 			return All{}, err
 		}
 		drawings[m.ID] = d
@@ -110,17 +109,6 @@ func Read(in fs.FS) (All, error) {
 	}
 	all := All{Collection: collection.New(fs, ks, os), Mechanisms: mechanisms.New(ws, drawings), Past: past.New(ms), People: people.New(ps, is), Principles: principles.New(rs, cs), Outlines: lands, Readings: lab}
 	return all, all.check()
-}
-
-func read(in fs.FS, name string, into any) error {
-	raw, err := fs.ReadFile(in, name)
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrData, err)
-	}
-	if err := json.Unmarshal(raw, into); err != nil {
-		return fmt.Errorf("%w: %s: %v", ErrData, name, err)
-	}
-	return nil
 }
 
 // Picture is the photograph of an object or of a person, whole for its page or small for a

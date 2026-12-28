@@ -32,13 +32,13 @@ func laboratoryShots(add adds, p *paint.Painter, d *application.Desk) {
 	d.ResetExperiment()
 	d.SeeExperiment(application.TimeScales)
 	add("time-scales", p.TimeScales(d.Head(), d.TheTimeScales()))
-	pastTheList(d)
-	add("time-scales-not-known", p.TimeScales(d.Head(), d.TheTimeScales()))
+	whenContinuous(d)
+	add("time-scales-continuous", p.TimeScales(d.Head(), d.TheTimeScales()))
 	d.ResetExperiment()
 }
 
-// pastTheList goes from the last leap second to noon on 1 January 2028, where the list has ended.
-func pastTheList(d *application.Desk) {
+// whenContinuous goes from the last leap second to noon on 1 January 2028, when UTC has none any more.
+func whenContinuous(d *application.Desk) {
 	for _, step := range []struct {
 		of         application.Knob
 		way, times int

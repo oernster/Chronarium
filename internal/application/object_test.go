@@ -39,7 +39,7 @@ func TestAnObject(t *testing.T) {
 	same(t, "it leads to", strings.Join(of.Also, ", "), "Longcase clock, Anchor escapement")
 	h := d.Head()
 	same(t, "its heading", h.Title, "Longcase clock")
-	same(t, "its credit", h.Credit, "Words and record: Rijksmuseum, CC0. Photograph: Rijksmuseum, Amsterdam, Public domain.")
+	same(t, "its credit", h.Credit, "Words and record: Rijksmuseum, CC0. Photograph: Rijksmuseum, Amsterdam, public domain.")
 	same(t, "no article", d.Article(), "")
 	d.Keep()
 	rows, _ := d.Bookmarks()

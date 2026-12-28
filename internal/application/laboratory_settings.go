@@ -91,8 +91,9 @@ var (
 	MinuteLimits   = Limits{0, 55}
 	EastLimits     = Limits{-180, 180}
 	AverageLimits  = Limits{1, slices.Max(averages[:])}
-	// The years of an instant start before the list of leap seconds does and go on past its end.
-	InstantYears   = Limits{1970, 2049}
+	// The years of an instant start before the list of leap seconds does and go on to the last that
+	// is worked out.
+	InstantYears   = Limits{1970, 2100}
 	InstantSeconds = Limits{0, int(laboratory.Day)} // the last of them a leap second
 )
 

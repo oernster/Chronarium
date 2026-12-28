@@ -197,7 +197,7 @@ func (t laboratoryTopic) Behind() (heading string, words []string) {
 			pull(laboratory.Earth), pull(laboratory.Moon), pull(laboratory.Mars), five(float64(laboratory.EarthRadius)/perKilo), factSheets),
 		"The time by the sun and the stars is by the approximate formulas of the " + sunAndStars + ". On twelve dates they agreed with that observatory's own tables within 2 seconds. The place there is the one you set: the app never asks the tablet where it is.",
 		"How steady a clock is goes by the overlapping Allan deviation of NIST Special Publication 1065, https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1065.pdf; the app gives the figures of its tables 30 and 31. The record is what NIST publishes of UTC less UTC(NIST), " + t.Readings.Record.From.Address + ". Every other series is made by the app.",
-		fmt.Sprintf("The time scales go by the %s, %s. It ends on %s; after that day the page says not known until a later Chronarium has a later list.", t.Readings.Leaps.From.Name, t.Readings.Leaps.From.Address, t.Readings.Leaps.Ends.Format(dayWords)),
+		fmt.Sprintf("The time scales go by the %s, %s. It runs to %s. From %s on UTC has no leap second any more, by the %s, %s.", t.Readings.Leaps.From.Name, t.Readings.Leaps.From.Address, t.Readings.Leaps.Ends.Format(dayWords), t.Readings.Leaps.Continuous.Format(dayWords), t.Readings.Leaps.Decided.Name, t.Readings.Leaps.Decided.Address),
 		"The teeth of the wheels are set out after F. J. Britten, The Watch and Clock Makers' Handbook, Dictionary and Guide, 1896, which is out of copyright. Everything was read on " + ReadOn + ".",
 	}, credits.Sources(formulasFrom)...)
 }

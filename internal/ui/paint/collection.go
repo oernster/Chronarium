@@ -2,7 +2,6 @@ package paint
 
 import (
 	"image"
-	"slices"
 
 	worded "remarkablepro-common/application/atlas"
 	"remarkablepro-common/ui/atlas"
@@ -82,7 +81,7 @@ func (p *Painter) clocks(s *sheet, of []application.ClockCard, at []layout.Clock
 			s.Shrunk(c.Keeps, image.Pt(mid, at[i].KeepsY), room, canvas.Sans, canvas.Middle, small, atlas.LeastPx)
 			s.Shrunk(c.Count, image.Pt(mid, at[i].EndY), room, canvas.Sans, canvas.Middle, small, atlas.LeastPx)
 		} else {
-			lines, px := s.inLines(c.Name, room, kindPx, atlas.LeastPx, 2)
+			lines, px := s.InLines(c.Name, room, kindPx, atlas.LeastPx, 2)
 			y := at[i].NameY - nameUp + twoStep/2
 			if len(lines) > 1 {
 				y -= twoStep / 2
@@ -96,18 +95,6 @@ func (p *Painter) clocks(s *sheet, of []application.ClockCard, at []layout.Clock
 		s.Spot(box, act, c.At)
 	}
 	s.Photographs(p.photographs, true, false, photos...)
-}
-
-// inLines is a name in bold lines, no more than most of them, at the largest size from one to
-// another that does so; in as many as it takes at the last.
-func (s *sheet) inLines(name string, room, from, to, most int) (lines []string, px int) {
-	for px = from; ; px-- {
-		lines = s.Broken(name, room, px, canvas.SansBold)
-		wide := slices.ContainsFunc(lines, func(l string) bool { return s.WidthOf(l, px, canvas.SansBold) > room })
-		if px == to || len(lines) <= most && !wide {
-			return lines, px
-		}
-	}
 }
 
 // Family draws one family with its kinds (FR-020).

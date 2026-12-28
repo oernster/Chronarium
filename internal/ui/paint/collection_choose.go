@@ -9,8 +9,6 @@ import (
 	"chronarium/internal/application"
 )
 
-const clearAll = "Clear all"
-
 // chooseHeadings stand over the choices, the shorter where the page is wide and they are narrow.
 var chooseHeadings = [application.Parts][2]string{
 	application.ByFamily: {"Family", "Family, by what keeps the time"}, application.ByRegion: {"Part of the world", "Part of the world"},
@@ -46,7 +44,7 @@ func (p *Painter) ChooseObjects(h worded.Head, of application.ChoosePage, page i
 	}
 	s.Para(words, image.Pt(at.Words.X, at.Words.TitleY), at.Words.Room, linesM, wordsPx, step)
 	strip := s.g.Along(2)
-	s.Pressed(strip, atlas.Button{Label: clearAll, Act: ClearChoices})
+	s.Pressed(strip, atlas.Button{Label: atlas.ClearAll, Act: ClearChoices})
 	s.Choice(strip[1], of.Show, true, CollectionList, int(application.TheChosen))
 	return s.toList(h)
 }

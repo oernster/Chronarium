@@ -13,33 +13,13 @@ import (
 // Objects draws a page of the objects by date, the one with the object last looked at where page
 // is less than nought (FR-023, FR-025).
 func (p *Painter) Objects(h worded.Head, of application.ObjectsPage, page int) atlas.Drawn {
-	const (
-		noneLines       = 8
-		saidPx, step    = atlas.AxisPx, 42
-		saidLines, over = 3, 14
-	)
 	s := p.head(h)
-	if of.None != "" {
-		at := s.g.Collection.None
-		s.Para(of.None, image.Pt(at.X, at.TitleY), at.Room, noneLines, atlas.ReadPx, atlas.TitlePx)
-		s.Pressed(s.g.Along(2), atlas.Button{Label: "Change the choices", Act: ToChoose}, atlas.Button{Label: clearAll, Act: ClearChoices})
-		return s.Finish(h)
-	}
-	foot := 0
-	if of.Said != "" {
-		x, room := s.g.Across()
-		foot = over + step*len(s.Broken(of.Said, room, saidPx, canvas.Sans))
-		s.Para(of.Said, image.Pt(x, s.g.End()-foot+over+saidPx), room, saidLines, saidPx, step)
-	}
-	at := s.g.ObjectCards(foot)
-	turn := atlas.PlaceIn(len(of.Of), len(at), page, of.First)
-	var photos []atlas.Shown
-	for i, c := range of.Of[turn.From:turn.To] {
-		photos = append(photos, atlas.Shown{Key: c.ID, Held: true, Box: s.objectCard(at[i], c)})
-		s.Spot(at[i], CollectionObject, c.At)
-	}
-	s.Photographs(p.photographs, true, false, photos...)
-	s.Turning(turn, atlas.Button{Label: chooseLabel, Act: ToChoose})
+	list := atlas.Collected{Many: len(of.Of), First: of.First, Said: of.Said, None: of.None}
+	p.Collected(s.Sheet, list, page, atlas.CollectedActs{Choose: ToChoose, Clear: ClearChoices}, p.photographs, func(r image.Rectangle, i int) atlas.Shown {
+		c := of.Of[i]
+		s.Spot(r, CollectionObject, c.At)
+		return atlas.Shown{Key: c.ID, Held: true, Box: s.objectCard(r, c)}
+	})
 	return s.Finish(h)
 }
 
@@ -56,10 +36,10 @@ func (s *sheet) objectCard(r image.Rectangle, of application.ObjectCard) image.R
 	)
 	s.Card(r)
 	mid, room := r.Min.X+r.Dx()/2, r.Dx()-aside-aside
-	name, namePx := s.inLines(of.Name, room, largest, least, 1)
+	name, namePx := s.InLines(of.Name, room, largest, least, 1)
 	if len(name) > 1 {
-		if name, namePx = s.inLines(of.Name, room, largest, least, 2); len(name) > 2 {
-			name, namePx = s.inLines(of.Name, room, atlas.LeastPx, atlas.LeastPx, 1)
+		if name, namePx = s.InLines(of.Name, room, largest, least, 2); len(name) > 2 {
+			name, namePx = s.InLines(of.Name, room, atlas.LeastPx, atlas.LeastPx, 1)
 		}
 	}
 	wallPx := s.Fitting(of.Museum, room, canvas.Sans, museumPx, atlas.LeastPx)

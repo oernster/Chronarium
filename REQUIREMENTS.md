@@ -141,7 +141,7 @@ The counts are those of the research. What the app ships is counted again when i
 |---|---|---|---|
 | A-1 | Photographs of brass and enamel read well on the panel | The user, on the tablet | The first build shown on the tablet |
 | A-2 | Stages of a mechanism are clear as still drawings, one tap apart | The user, on the tablet | The first build shown on the tablet |
-| A-3 | No leap second comes before 28 June 2027, where the list built in ends | The IERS list; from that day the page says "not known" | A new list, read when the data are made again |
+| A-3 | No leap second is added after the list built in, which ends on 28 June 2027 | Resolution 5 of the 28th CGPM: UTC is continuous from 20 May 2027 | A new decision of the CGPM |
 
 ## 3. Requirements
 
@@ -352,7 +352,8 @@ Acceptance: "around 1430" stays as it is.
 **FR-041 Parts of the world side by side** (Must)
 Chronarium shall draw above the list one line of time for each part of the world with a mark for
 each moment, so that what happened at once in two places stands one above the other. The scale of
-the line is written on it.
+the line is written on it. The dates showing stay when the
+lines change. Marks with no room beside one another shall be drawn as one with their number.
 Acceptance: a tap on a line chooses that part of the world.
 
 **FR-042 One moment** (Must)
@@ -516,19 +517,14 @@ offset gives 0 and no point on the chart.
 
 **FR-085 Time scales** (Must, phase 3)
 When the reader enters an instant, Chronarium shall show it in UTC, TAI, TT and GPS time from a
-dated list of leap seconds; if the list does not cover it, then the page shall say "not known".
+dated list of leap seconds. From the day UTC is continuous to the end of 2100 it shall go by the
+last count of that list. If the instant is before the list begins, then the page shall say "not known".
 Acceptance: 23:59:60 on 31 December 2016 is accepted and is one second before midnight.
 
 ### 3.9 Non-functional requirements
 
 | ID | Requirement | Measured by |
 |---|---|---|
-| FR-080 | `application`: `TestARodHasRoomToGrow`, `TestTheRodsChart`, `TestTheTemperature`; `domain/laboratory`: `TestHeat`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
-| FR-081 | `application`: `TestTheRelativity`; `domain/laboratory`: `TestRelativity`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
-| FR-082 | `application`: `TestADayIsOneOfItsMonth`, `TestTheSky`; `domain/laboratory`: `TestTheStars`, `TestTheSundial`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
-| FR-083 | `application`: `TestKeepingAndFindingACountry`, `TestTappingWhereTheyWereMade`, `TestTheWayBackToTheMaps`, `TestWhatIsNotOnTheMap`, `TestWhatStandsBehindTheMaps`, `TestWhereTheyWereMade`; `ui/app`: `TestAnObjectLeadsBackToTheMaps`, `TestWhereOpens`; `tests/fit`: `TestWhereTheyWereMadeFits` |
-| FR-084 | `application`: `TestTheAveragingTimesOfEach`, `TestTheMadeSeries`, `TestTheSteadinessOfARecord`, `TestTheTrack`; `domain/laboratory`: `TestAMissingPointJoinsNothing`, `TestARecord`, `TestMadeClocks`, `TestTheAveragingTimes`, `TestThePublishedDeviations`; `ui/app`: `TestSteadinessAndTimeAreSet`; `tests/fit`: `TestEverySeriesFits`, `TestLaboratoryFits` |
-| FR-085 | `application`: `TestAnInstantIsSet`, `TestEveryLeapSecond`, `TestNow`, `TestTheLimitsOfAnInstant`, `TestTheScalesAtALeapSecond`, `TestWhatIsNotKnown`; `domain/laboratory`: `TestALeapSecond`, `TestWhereTheListEnds`; `ui/app`: `TestSteadinessAndTimeAreSet`; `tests/fit`: `TestEveryInstantFits` |
 | NFR-SPEED-001 | From a tap to the frame handed to AppLoad takes at most 2 seconds on every page; the panel's own redraw is not counted | A timing run on the tablet |
 | NFR-START-001 | A page shows within 5 seconds of launch | Stopwatch on the tablet |
 | NFR-ACCURATE-001 | Every built-in value equals its source's, digit for digit, unit conversions aside | Making the data again, which must give the same files |
@@ -666,7 +662,7 @@ None.
 | FR-033 | `application`: `TestASketchIsLeftOutInOnePlace`, `TestTheSketchesAreOfThoseThatStandStill`; `domain/mechanisms`: `TestTheList`; `ui/layout`: `TestThePlacesOnAMechanismsPage`; `tests/fit`: `TestEveryMechanismFits` |
 | FR-034 | `application`: `TestTheAnchorAtItsFifthStage`, `TestTheCreditOfAMechanism`; `tests/fit`: `TestEveryMechanismFits` |
 | FR-040 | `application`: `TestALineOfTimeChooses`, `TestEveryMomentIsListed`; `infrastructure/packed`: `TestWhatIsBuiltIn`; `ui/app`: `TestTheTimelineOpens`; `ui/layout`: `TestTheTimelineIsThatOfTheDrawing`; `tests/fit`: `TestTheTimelineFits` |
-| FR-041 | `application`: `TestALineOfTimeChooses`, `TestTheLineHoldsEveryMoment`; `ui/app`: `TestTheTimelineOpens`; `ui/layout`: `TestTheTimelineIsThatOfTheDrawing`; `tests/fit`: `TestTheTimelineFits` |
+| FR-041 | `application`: `TestALineOfTimeChooses`, `TestTheLineHoldsEveryMoment`; `ui/app`: `TestTheDatesStayWhenTheLinesChange`, `TestTheTimelineOpens`; `ui/layout`: `TestTheTimelineIsThatOfTheDrawing`; `tests/fit`: `TestTheTimelineFits` |
 | FR-042 | `application`: `TestAMoment`, `TestEveryMoment`, `TestTheNamesOfASource`, `TestTheWaysFromOneToAnother`; `domain/past`: `TestTheLine`; `infrastructure/packed`: `TestTheRestIsClean`; `ui/app`: `TestAMomentLeadsOn`; `ui/layout`: `TestAMomentIsThatOfTheDrawing`; `tests/fit`: `TestEveryMomentFits` |
 | FR-043 | `application`: `TestTwoDates`; `tests/fit`: `TestEveryMomentFits` |
 | FR-044 | `application`: `TestEveryMomentIsListed`, `TestInventedIsWhatTheSourceSays`; `infrastructure/packed`: `TestEachPartHasWhatItsPageShows` |

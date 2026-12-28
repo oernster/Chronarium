@@ -94,6 +94,7 @@ func TestBadDataIsRefused(t *testing.T) {
 		"an experiment": folder(PrinciplesFile, `[{"ID": "a", "Experiment": "b"}]`), "a job": folder(MechanismsFile, `[{"ID": "a", "Job": 9}]`),
 		"a record with no time between its points": folder(RecordFile, `{"Nanoseconds": [1]}`), "two leap seconds at once": folder(LeapsFile, `{"Steps": [{"From": {"Year": 1972, "Month": 1, "Day": 1}, "Ahead": 10}, {"From": {"Year": 1973, "Month": 1, "Day": 1}, "Ahead": 12}], "Ends": {"Year": 1974, "Month": 1, "Day": 1}}`),
 		"a list that ends before its steps": folder(LeapsFile, `{"Steps": [{"From": {"Year": 1972, "Month": 1, "Day": 1}, "Ahead": 10}], "Ends": {"Year": 1971, "Month": 1, "Day": 1}}`),
+		"a gap after the list":              folder(LeapsFile, `{"Steps": [{"From": {"Year": 1972, "Month": 1, "Day": 1}, "Ahead": 10}], "Ends": {"Year": 1973, "Month": 1, "Day": 1}, "Continuous": {"Year": 1973, "Month": 1, "Day": 2}}`),
 		"no drawing":                        folder(MechanismsFile, `[{"ID": "a", "Drawn": "a book"}]`), "no such stage": stage,
 	} {
 		if _, err := Read(in); !errors.Is(err, ErrData) {

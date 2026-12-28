@@ -14,7 +14,6 @@ type Collection struct {
 	Kind   OneKind
 	Choose Choose
 	Where  atlas.MadePlaces
-	None   atlas.Column // where it is said that no object fits
 }
 
 // ClockCard is a family's or a kind's: its photograph over the middle of its name and the
@@ -30,12 +29,10 @@ type ClockCards struct {
 	Beside image.Rectangle
 }
 
-const cardGap = 16
-
 // cardsIn are n cards in a grid over r with words under each photograph.
 func cardsIn(r image.Rectangle, n, across, down, words int) (out ClockCards) {
 	const inside, nameUp, keepsUp, endUp = 10, 104, 62, 20
-	all := atlas.Grid(r, across, down, cardGap)
+	all := atlas.Grid(r, across, down, atlas.CardGap)
 	for _, box := range all[:n] {
 		photo := box.Inset(inside)
 		photo.Max.Y = box.Max.Y - words
@@ -47,12 +44,6 @@ func cardsIn(r image.Rectangle, n, across, down, words int) (out ClockCards) {
 	return out
 }
 
-// page is what a page has over its buttons, from top.
-func (g Geometry) page(top int) image.Rectangle {
-	x, w := g.Across()
-	return image.Rect(x, top, x+w, g.End())
-}
-
 func (g *Geometry) collection() {
 	const (
 		families         = 14 // the most there is room for, with the words beside the last
@@ -61,13 +52,12 @@ func (g *Geometry) collection() {
 		noneDown, keepsY = 300, 194
 	)
 	c := &g.Collection
-	c.Families = cardsIn(g.page(atlas.PageTop), families, across, down, words)
+	c.Families = cardsIn(g.Page(atlas.PageTop), families, across, down, words)
 	if !g.Wide() {
-		c.Families = cardsIn(g.page(atlas.PageTop), families, down, across, words)
+		c.Families = cardsIn(g.Page(atlas.PageTop), families, down, across, words)
 	}
 	x, w := g.Across()
 	c.Keeps = atlas.Column{X: x, Room: w, TitleY: keepsY}
-	c.None = atlas.Column{X: atlas.Side, Room: g.Width - atlas.Side - atlas.Side, TitleY: noneDown}
 	c.Kind.place(g)
 	c.Choose.place(g)
 	c.Where = g.Made()
@@ -88,18 +78,7 @@ func (g Geometry) KindCards(n int) ClockCards {
 	if !g.Wide() {
 		across, least = 3, 3
 	}
-	return cardsIn(g.page(top), n, across, max(least, n/across+1), words)
-}
-
-// ObjectCards are the places of the objects on a page of them, over foot more pixels for words.
-func (g Geometry) ObjectCards(foot int) []image.Rectangle {
-	across, down := 4, 3
-	if !g.Wide() {
-		across, down = down, across
-	}
-	r := g.page(atlas.PageTop)
-	r.Max.Y -= foot
-	return atlas.Grid(r, across, down, cardGap)
+	return cardsIn(g.Page(top), n, across, max(least, n/across+1), words)
 }
 
 // OneKind is where the parts of a kind's page sit: its photograph, what is told of it beside
@@ -138,22 +117,13 @@ type Choose struct {
 	Every atlas.Options
 }
 
-// optionsIn are the places of choices under their heading as OptionsFrom places them, nearer to
-// each other: a page of every heading has room for no more.
-func optionsIn(x, y, w, across, rows, apart int) atlas.Options {
-	return atlas.Options{
-		Bar: rect(x, y, w, atlas.HeadBar),
-		Of:  atlas.Grid(rect(x, y+atlas.HeadBar+apart, w, rows*(atlas.OptionTall+apart)-apart), across, rows, apart),
-	}
-}
-
 func (c *Choose) place(g *Geometry) {
 	const top = atlas.PageTop
 	x, w := g.Across()
 	every := 2
 	if g.Wide() {
 		const apart, wordsDown = 4, 46
-		c.Of = []atlas.Options{optionsIn(x, top, 440, 1, 12, apart), optionsIn(500, top, 440, 1, 12, apart), optionsIn(960, top, 480, 2, 6, apart), optionsIn(1460, top, 660, 1, 12, apart)}
+		c.Of = []atlas.Options{atlas.OptionsOf(x, top, 440, 1, 12, atlas.OptionTall, apart), atlas.OptionsOf(500, top, 440, 1, 12, atlas.OptionTall, apart), atlas.OptionsOf(960, top, 480, 2, 6, atlas.OptionTall, apart), atlas.OptionsOf(1460, top, 660, 1, 12, atlas.OptionTall, apart)}
 		years := c.Of[2].Of
 		c.Words = atlas.Column{X: 960, Room: 480, TitleY: years[len(years)-1].Max.Y + wordsDown}
 		every++
@@ -161,7 +131,7 @@ func (c *Choose) place(g *Geometry) {
 		const apart, next, wordsDown = 6, 10, 40
 		y := top
 		for _, h := range []struct{ across, rows int }{{3, 4}, {3, 4}, {5, 3}, {2, 4}} {
-			at := optionsIn(x, y, w, h.across, h.rows, apart)
+			at := atlas.OptionsOf(x, y, w, h.across, h.rows, atlas.OptionTall, apart)
 			c.Of, y = append(c.Of, at), at.Of[len(at.Of)-1].Max.Y+next
 		}
 		c.Words = atlas.Column{X: x, Room: w, TitleY: y - next + wordsDown}

@@ -106,7 +106,7 @@ func (p *Painter) kindShown(s *sheet, r image.Rectangle, page application.KindPa
 	}
 	s.Card(r)
 	mid, room := r.Min.X+r.Dx()/2, r.Dx()-aside-aside
-	name, namePx := s.inLines(title, room, largest, least, namesMost)
+	name, namePx := s.InLines(title, room, largest, least, namesMost)
 	if page.Maker != "" {
 		under = page.Maker + ", " + under
 	}

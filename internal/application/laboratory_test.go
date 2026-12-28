@@ -292,7 +292,7 @@ func TestBehindTheExperiments(t *testing.T) {
 		"9.80665 m/s² for the Earth", "1.62 m/s² for the Moon", "3.73 m/s² for Mars", "6371 km", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "F. J. Britten",
 		"Pendulum (mechanics)", "Clock drift", "History of longitude", "Quartz clock", "Gear train",
 		"Thermal expansion", "Gravitational time dilation", "https://aa.usno.navy.mil/faq/GAST", "the app never asks the tablet where it is",
-		"NIST Special Publication 1065", "It ends on 28 June 2027",
+		"NIST Special Publication 1065", "It runs to 28 June 2027. From 20 May 2027 on UTC has no leap second any more",
 	} {
 		same(t, part, strings.Contains(all, part), true)
 	}

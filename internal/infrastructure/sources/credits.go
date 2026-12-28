@@ -1,15 +1,9 @@
 package sources
 
 import (
-	"cmp"
-	"fmt"
 	"image"
-	"maps"
-	"slices"
-	"strings"
 
 	"remarkablepro-common/domain/cited"
-	"remarkablepro-common/infrastructure/freepicture"
 	"remarkablepro-common/infrastructure/sources"
 
 	"chronarium/internal/infrastructure/packed"
@@ -90,17 +84,10 @@ Whole sentences and figures.
   in the public domain. It has a point every 10 days.
 - The leap seconds are those of the
   [list of the IERS](https://data.iana.org/time-zones/tzdb/leap-seconds.list), in the public domain.
+  That UTC has none from 20 May 2027 on is
+  [Resolution 5 of the 28th CGPM](https://www.bipm.org/en/cgpm-2026/resolution-5).
 `
-	cropped = ", cropped"
 )
-
-// linked is a name with where it leads; the name alone where that is nowhere.
-func linked(name, address string) string {
-	if address == "" {
-		return freepicture.Cell(name)
-	}
-	return fmt.Sprintf("[%s](%s)", freepicture.Cell(name), address)
-}
 
 // Credits are the sources of everything built in with whoever made the photographs, as
 // SOURCES.md says it.
@@ -117,35 +104,13 @@ func Credits(all packed.All) string {
 	for _, p := range all.People.People.All() {
 		names[p.ID] = p.Name
 	}
-	var out strings.Builder
-	out.WriteString(creditsHead)
+	var shots []sources.Named
 	for _, s := range Shots(all) {
-		licence := linked(s.Licence, s.LicenceAddress)
-		if !s.Part.Empty() {
-			licence += cropped
-		}
-		fmt.Fprintf(&out, "| %s | %s | %s | %s |\n", freepicture.Cell(names[s.Key]), linked(s.File, s.Address), freepicture.Cell(s.Maker), licence)
+		shots = append(shots, sources.Named{Shot: s, Name: names[s.Key]})
 	}
-	out.WriteString(articlesHead)
-	seen := map[cited.Source]bool{}
+	var from []cited.Source
 	for _, w := range Words(all) {
-		seen[w.From] = true
+		from = append(from, w.From)
 	}
-	var others []cited.Source
-	for _, s := range slices.SortedFunc(maps.Keys(seen), func(a, b cited.Source) int {
-		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Address, b.Address))
-	}) {
-		if title, ok := strings.CutPrefix(s.Name, cited.FromWiki); ok {
-			fmt.Fprintf(&out, "- %s\n", linked(title, s.Address))
-		} else {
-			others = append(others, s)
-		}
-	}
-	out.WriteString(pagesHead)
-	for _, s := range others {
-		at, _ := freepicture.Licence(s.Licence)
-		fmt.Fprintf(&out, "| %s | %s |\n", linked(s.Name, s.Address), linked(s.Licence, at))
-	}
-	out.WriteString(recordsHead)
-	return out.String()
+	return sources.Credited(sources.Heads{Photographs: creditsHead, Articles: articlesHead, Pages: pagesHead, Foot: recordsHead}, shots, from)
 }

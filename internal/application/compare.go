@@ -45,7 +45,7 @@ func (d *Desk) TheCompare(a Asking) ComparePage {
 		page.Asks = "Which one goes? Tap it."
 	}
 	for _, o := range of {
-		page.Of = append(page.Of, ComparedObject{ID: o.ID, Name: cutTo(o.Name, headLetters), Notice: o.Notice, Held: o.Picture != nil})
+		page.Of = append(page.Of, ComparedObject{ID: o.ID, Name: atlas.Shortened(o.Name, headLetters), Notice: o.Notice, Held: o.Picture != nil})
 	}
 	for _, r := range comparedRows {
 		row := atlas.Compared{Name: r.name}
@@ -75,7 +75,7 @@ var comparedRows = []struct {
 // says where the rest is.
 func cellOf(words string) string {
 	const most, rest = 90, " (the rest is on its page)"
-	if short := cutTo(words, most); short != words {
+	if short := atlas.Shortened(words, most); short != words {
 		return short + rest
 	}
 	return words

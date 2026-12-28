@@ -3,6 +3,8 @@ package application_test
 import (
 	"testing"
 
+	"remarkablepro-common/application/atlas"
+
 	. "chronarium/internal/application"
 )
 
@@ -15,11 +17,13 @@ func TestTheWaysFromOneToAnother(t *testing.T) {
 		see  func()
 		want func(p *Page)
 	}{
-		"an object":      {func() { d.SeeObject("a") }, func(p *Page) { p.Subject, p.Collection = Collection, CollectionAt{View: OneObject, Object: "a"} }},
-		"a kind":         {func() { d.SeeKind("a") }, func(p *Page) { p.Subject, p.Collection = Collection, CollectionAt{View: OneKind, Kind: "a"} }},
-		"a family":       {func() { d.SeeFamily("a") }, func(p *Page) { p.Subject, p.Collection = Collection, CollectionAt{View: OneFamily, Family: "a"} }},
-		"a mechanism":    {func() { d.SeeMechanism("a") }, func(p *Page) { p.Subject, p.Mechanisms = Mechanisms, MechanismsAt{View: OneMechanism, Mechanism: "a"} }},
-		"a moment":       {func() { d.SeeMoment("a") }, func(p *Page) { p.Subject, p.Timeline = Timeline, TimelineAt{View: OneMoment, Moment: "a"} }},
+		"an object":   {func() { d.SeeObject("a") }, func(p *Page) { p.Subject, p.Collection = Collection, CollectionAt{View: OneObject, Object: "a"} }},
+		"a kind":      {func() { d.SeeKind("a") }, func(p *Page) { p.Subject, p.Collection = Collection, CollectionAt{View: OneKind, Kind: "a"} }},
+		"a family":    {func() { d.SeeFamily("a") }, func(p *Page) { p.Subject, p.Collection = Collection, CollectionAt{View: OneFamily, Family: "a"} }},
+		"a mechanism": {func() { d.SeeMechanism("a") }, func(p *Page) { p.Subject, p.Mechanisms = Mechanisms, MechanismsAt{View: OneMechanism, Mechanism: "a"} }},
+		"a moment": {func() { d.SeeMoment("a") }, func(p *Page) {
+			p.Subject, p.Timeline = Timeline, TimelineAt{View: OneMoment, TimesAt: atlas.TimesAt{Moment: "a"}}
+		}},
 		"a person":       {func() { d.SeePerson("a") }, func(p *Page) { p.Subject, p.People = People, PeopleAt{View: OnePerson, Person: "a"} }},
 		"an institution": {func() { d.SeeInstitution("a") }, func(p *Page) { p.Subject, p.People = People, PeopleAt{View: OneInstitution, Institution: "a"} }},
 		"a principle":    {func() { d.SeePrinciple("a") }, func(p *Page) { p.Subject, p.Principles = Principles, PrinciplesAt{View: OnePrinciple, Principle: "a"} }},
@@ -56,7 +60,7 @@ func TestWhatStaysWithAnotherPage(t *testing.T) {
 	other := Page{
 		Collection: CollectionAt{Family: "F", Kind: "K", Object: "O", Choice: Choice{Museums: "M"}, Beside: [MostBeside]string{"B"}, Place: 1},
 		Laboratory: LaboratoryAt{Pendulum: PendulumSet{Centimetres: 2}, Longitude: LongitudeSet{Rate: 2}, Quartz: QuartzSet{Place: 2}, Gears: GearsSet{}},
-		Mechanisms: MechanismsAt{Mechanism: "M"}, Timeline: TimelineAt{Moment: "M"}, People: PeopleAt{Person: "P"}, Principles: PrinciplesAt{Principle: "P"},
+		Mechanisms: MechanismsAt{Mechanism: "M"}, Timeline: TimelineAt{TimesAt: atlas.TimesAt{Moment: "M"}}, People: PeopleAt{Person: "P"}, Principles: PrinciplesAt{Principle: "P"},
 	}
 	other.Laboratory.Gears.Wheels = 2
 	other.Laboratory.Steady, other.Laboratory.Time = SteadySet{Series: Steady, Average: 2}, TimeSet{2000, 1, 1, 0}

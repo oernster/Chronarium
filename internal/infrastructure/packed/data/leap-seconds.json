@@ -27,4 +27,5 @@
 {"From": {"Year": 2012, "Month": 7, "Day": 1}, "Ahead": 35}, 
 {"From": {"Year": 2015, "Month": 7, "Day": 1}, "Ahead": 36}, 
 {"From": {"Year": 2017, "Month": 1, "Day": 1}, "Ahead": 37}
-], "Ends": {"Year": 2027, "Month": 6, "Day": 28}, "From": {"Name": "IERS: list of leap seconds", "Address": "https://data.iana.org/time-zones/tzdb/leap-seconds.list", "Licence": "Public domain"}}
+], "Ends": {"Year": 2027, "Month": 6, "Day": 28}, "From": {"Name": "IERS: list of leap seconds", "Address": "https://data.iana.org/time-zones/tzdb/leap-seconds.list", "Licence": "Public domain"},
+ "Continuous": {"Year": 2027, "Month": 5, "Day": 20}, "Decided": {"Name": "BIPM: Resolution 5 of the 28th General Conference on Weights and Measures (CGPM)", "Address": "https://www.bipm.org/en/cgpm-2026/resolution-5", "Licence": "a date and a title only"}}

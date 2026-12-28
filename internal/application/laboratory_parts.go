@@ -69,10 +69,11 @@ type Chart struct {
 	Above, Below Either
 }
 
-// Band is a part of the scale across that has nothing to show, with why.
+// Band is a part of the scale across with what is said of it: mostly that it has nothing to show.
 type Band struct {
 	From, To float64
 	Says     string
+	Open     bool // the curve goes on in it, so it is not greyed
 }
 
 // Curve is a line of a chart by the units of its scales. Mine is that of what is set; one alone needs

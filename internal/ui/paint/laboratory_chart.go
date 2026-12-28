@@ -53,6 +53,7 @@ func (s *sheet) axes(head chartHead, across, up application.Scale, bands []appli
 		px, down, aside, drop = atlas.AxisPx, 44, 14, 12
 		grid, dot             = 2, labDot
 		bandPx, bandStep      = atlas.LeastPx, 38
+		starts                = 4 // the line where an open part begins
 	)
 	title := head.title
 	if head.brief != "" && s.WidthOf(title, atlas.AxisPx, canvas.SansBold) > at.Title.Room {
@@ -63,7 +64,11 @@ func (s *sheet) axes(head chartHead, across, up application.Scale, bands []appli
 	s.Card(c.box)
 	for _, b := range bands {
 		r := c.band(b)
-		s.Fill(r, theme.Quiet)
+		if b.Open {
+			s.Fill(image.Rect(r.Min.X, r.Min.Y, r.Min.X+starts, r.Max.Y), theme.Black)
+		} else {
+			s.Fill(r, theme.Quiet)
+		}
 		for i, word := range strings.Fields(b.Says) {
 			l := lettered{image.Pt((r.Min.X+r.Max.X)/2, r.Min.Y+r.Dy()/2+bandStep*i), canvas.Middle}
 			s.Label(word, l.at, r.Dx(), bandPx, canvas.SansBold, l.anchor)
@@ -137,7 +142,9 @@ func (s *sheet) chart(of application.Chart, at layout.LabChart, looks []labLook)
 	s.Disc(spot[0], spot[1], dot+edge/2, theme.Black)
 	s.Disc(spot[0], spot[1], dot-edge/2, theme.Marked)
 	for _, b := range of.Bands {
-		c.taken = append(c.taken, c.band(b))
+		if !b.Open {
+			c.taken = append(c.taken, c.band(b))
+		}
 	}
 	c.taken = append(c.taken, canvas.CircleBox(spot[0], spot[1], dot+edge))
 	for i, curve := range of.Curves {

@@ -1,5 +1,9 @@
 package application
 
+import (
+	"remarkablepro-common/application/atlas"
+)
+
 import "slices"
 
 // PickCard is an object to pick; Under is its date and its museum.
@@ -28,9 +32,9 @@ func (d *Desk) ThePick() PickPage {
 	of, place := d.compared(), d.page.Collection.Place
 	var names []string
 	for _, o := range of {
-		names = append(names, cutTo(o.Name, headLetters))
+		names = append(names, atlas.Shortened(o.Name, headLetters))
 	}
-	page := PickPage{Asks: "Which object stands beside " + inARow(names) + "?"}
+	page := PickPage{Asks: "Which object stands beside " + atlas.InARow(names) + "?"}
 	near := of[0].Family
 	if place < len(of) {
 		page.Asks, near = "Which object takes the place of "+names[place]+"?", of[place].Family
@@ -39,7 +43,7 @@ func (d *Desk) ThePick() PickPage {
 		first := len(page.Of)
 		for _, o := range d.Collection.OfFamily(f.ID) {
 			if !slices.Contains(of, o) {
-				page.Of = append(page.Of, PickCard{ID: o.ID, Name: cutTo(o.Name, headLetters), Under: madeAndHeld(o, cardLetters), Held: o.Picture != nil})
+				page.Of = append(page.Of, PickCard{ID: o.ID, Name: atlas.Shortened(o.Name, headLetters), Under: madeAndHeld(o, cardLetters), Held: o.Picture != nil})
 			}
 		}
 		if len(page.Of) == first {

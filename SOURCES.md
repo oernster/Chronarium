@@ -661,3 +661,5 @@ Whole sentences and figures.
   in the public domain. It has a point every 10 days.
 - The leap seconds are those of the
   [list of the IERS](https://data.iana.org/time-zones/tzdb/leap-seconds.list), in the public domain.
+  That UTC has none from 20 May 2027 on is
+  [Resolution 5 of the 28th CGPM](https://www.bipm.org/en/cgpm-2026/resolution-5).

@@ -27,9 +27,9 @@ func TestEveryMomentIsListed(t *testing.T) {
 	same(t, "the moments listed", len(page.Rows), len(all))
 	for i, r := range page.Rows {
 		m := all[i]
-		same(t, m.ID, fmt.Sprint(r.At, r.Date, r.How, r.Label, r.Place, r.Year), fmt.Sprint(i, m.Date, m.How, m.Label, m.Place, m.Year))
+		same(t, m.ID, fmt.Sprint(r.At, r.Date, r.Sort, r.Label, r.Place, r.Year), fmt.Sprint(i, m.Date, m.How, m.Label, m.Place, m.Year))
 		same(t, "it stands after the one before", i == 0 || page.Rows[i-1].Year <= r.Year, true)
-		same(t, "the sort of "+m.ID, slices.Contains(past.Hows, r.How), true)
+		same(t, "the sort of "+m.ID, slices.Contains(past.Hows, r.Sort), true)
 		same(t, "its line is one of those drawn", r.Line >= 0 && r.Line < len(page.Lines), true)
 	}
 }
@@ -68,7 +68,7 @@ func TestALineOfTimeChooses(t *testing.T) {
 			line := page.Lines[i]
 			all += len(page.Rows)
 			same(t, name+": as many as are marked", len(page.Rows), len(line.Years))
-			same(t, name+" is the one that is on", slices.IndexFunc(page.Lines, func(l TimeLine) bool { return l.On }), i)
+			same(t, name+" is the one that is on", slices.IndexFunc(page.Lines, func(l atlas.TimeLine) bool { return l.On }), i)
 			for _, r := range page.Rows {
 				same(t, "a moment of "+name, r.Line, i)
 			}
@@ -78,6 +78,11 @@ func TestALineOfTimeChooses(t *testing.T) {
 		d.ChooseLine(len(names) - 1)
 		same(t, "the same line again", len(d.TheTimeline().Rows), all)
 	}
+	last := len(d.Past.All()) - 1
+	d.StayAt(last)
+	d.LayOut(true)
+	page := d.TheTimeline()
+	same(t, "the last moment is still the one listed", page.Rows[page.Chosen].At, last)
 	d.LayOut(false)
 	d.ChooseLine(len(past.Regions) - 1)
 	same(t, "what is of no one part", d.TheTimeline().Lines[len(past.Regions)-1].Name, "The whole world")
@@ -98,7 +103,7 @@ func TestTheLineHoldsEveryMoment(t *testing.T) {
 		d        desk
 		from, to int
 	}{"what is built in": {opened(), -2500, 2030}, "two far ones": {far, -4500, 2060}} {
-		spans := c.d.TheTimeline().Spans
+		spans := c.d.TheTimeline().Pace
 		same(t, what+" starts", spans[0].From, c.from)
 		same(t, what+" ends", spans[len(spans)-1].To, c.to)
 		share := 0
@@ -239,11 +244,11 @@ func TestTheArrowsOfAMoment(t *testing.T) {
 	d.Move(1)
 	same(t, "one that is not of the choice", d.Past.Place(d.Page().Timeline.Moment), 1)
 
-	bad := opened(Page{Subject: Timeline, Timeline: TimelineAt{ByEvent: true, Region: "Europe", How: "none"}}, Page{Subject: Timeline, Timeline: TimelineAt{Region: "none", How: "made"}})
+	bad := opened(Page{Subject: Timeline, Timeline: TimelineAt{TimesAt: atlas.TimesAt{ByEvent: true, Region: "Europe", Sort: "none"}}}, Page{Subject: Timeline, Timeline: TimelineAt{TimesAt: atlas.TimesAt{Region: "none", Sort: "made"}}})
 	for i := range 2 {
 		bad.Return(i)
 		at := bad.Page().Timeline
-		same(t, "a choice there is not", at.Region+at.How, "")
+		same(t, "a choice there is not", at.Region+at.Sort, "")
 	}
 }
 
@@ -286,12 +291,20 @@ func TestTheNamesOfASource(t *testing.T) {
 	t.Parallel()
 	for name, want := range map[string]string{"Wikipedia: Gnomon": "Wikipedia, article Gnomon|Wikipedia", "NIST: A Walk Through Time: Early Clocks": "NIST, A Walk Through Time: Early Clocks|NIST", "BIPM": "BIPM"} {
 		d := opened()
-		d.Past = past.New([]past.Moment{{ID: "a", Object: "none", Words: []cited.Words{{Sentences: []string{"It is told."}, From: cited.Source{Name: name}}}}})
+		d.Past = past.New([]past.Moment{{ID: "a", Region: "Europe", Object: "none", Words: []cited.Words{{Sentences: []string{"It is told."}, From: cited.Source{Name: name}}}}})
 		d.SeeMoment("a")
 		same(t, name, strings.Join(d.TheMoment().Told[0].From, "|"), want)
 	}
 	one := over(testkit.NewOwn(), collection.Object{ID: "o", Name: "An object"})
-	one.Past = past.New([]past.Moment{{ID: "a", Object: "o"}})
+	one.Past = past.New([]past.Moment{{ID: "a", Region: "Europe", Object: "o"}})
 	one.SeeMoment("a")
 	same(t, "an object with no photograph", one.TheMoment().Key+one.TheMoment().Also[0], "The object")
+}
+
+// FR-007: a bookmark of an earlier version, whose names were others, has the sort of event it had.
+func TestABookmarkOfAnEarlierVersion(t *testing.T) {
+	t.Parallel()
+	d := opened(Page{Subject: Timeline, Timeline: TimelineAt{How: "made", TimesAt: atlas.TimesAt{ByEvent: true}}})
+	d.Return(0)
+	same(t, "what it shows", d.Page().Timeline, TimelineAt{TimesAt: atlas.TimesAt{Sort: "made", ByEvent: true}})
 }

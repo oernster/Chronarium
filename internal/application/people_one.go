@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"remarkablepro-common/application/atlas"
+
 	"chronarium/internal/domain/collection"
 	"chronarium/internal/domain/people"
 )
@@ -92,7 +94,7 @@ var itsMark = regexp.MustCompile(`[ ,](\p{Lu}\d+)$`)
 // markOf is what an object goes by on the page of its maker; what is no original says so
 // (FR-027).
 func markOf(o *collection.Object, letters int) string {
-	name := cutTo(o.Name, letters)
+	name := atlas.Shortened(o.Name, letters)
 	if m := itsMark.FindStringSubmatch(o.Name); m != nil {
 		name = m[1]
 	}
@@ -147,7 +149,7 @@ type InstitutionPage struct {
 func (d *Desk) TheInstitution() InstitutionPage {
 	i := d.institution()
 	page := InstitutionPage{Founded: foundedIn(i.Founded), Place: i.Place, Read: i.Article != ""}
-	if cutTo(i.Name, headLetters) != i.Name {
+	if atlas.Shortened(i.Name, headLetters) != i.Name {
 		page.Name = i.Name
 	}
 	for _, w := range i.Words {

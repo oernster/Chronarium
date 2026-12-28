@@ -1,13 +1,15 @@
 package application
 
 import (
-	"cmp"
 	"fmt"
 	"slices"
 	"strings"
 
+	"remarkablepro-common/application/atlas"
 	"remarkablepro-common/application/credits"
 	"remarkablepro-common/domain/cited"
+	"remarkablepro-common/domain/dates"
+	"remarkablepro-common/domain/text"
 
 	"chronarium/internal/domain/past"
 )
@@ -76,11 +78,11 @@ type MomentPage struct {
 	Key, Caption string
 	// Stands is said over the line of time, on which it stands at Year among all the Years.
 	Stands string
-	Spans  []Span
+	Pace   dates.Pace
 	Year   int
 	Years  []int
 	// Near are the moments about it in time, the nearest first.
-	Near    []TimelineRow
+	Near    []atlas.Happened
 	Also    []string // what it leads to
 	Article bool     // there is one to read
 }
@@ -90,7 +92,7 @@ func (d *Desk) TheMoment() MomentPage {
 	m := d.moment()
 	page := MomentPage{
 		Date: or(m.Date, NotKnown), How: m.How, Place: or(m.Place, NotKnown), Read: d.momentRead(m),
-		Stands: fmt.Sprintf("Where it stands among the %d moments held here", len(d.Past.All())), Spans: d.spans(), Year: m.Year,
+		Stands: fmt.Sprintf("Where it stands among the %d moments held here", len(d.Past.All())), Pace: d.TheTimeline().Pace, Year: m.Year,
 		Also: namesOf(d.waysFrom(m)), Article: m.Article != "", Near: d.momentsNear(m),
 	}
 	page.Over, page.Told = momentWords(m)
@@ -98,7 +100,7 @@ func (d *Desk) TheMoment() MomentPage {
 		page.Years = append(page.Years, o.Year)
 	}
 	if o := d.Collection.Objects.One(m.Object); o != nil && o.Picture != nil {
-		page.Key, page.Caption = o.ID, capital(o.Is)
+		page.Key, page.Caption = o.ID, text.Capital(o.Is)
 	}
 	return page
 }
@@ -136,16 +138,12 @@ func (d *Desk) momentRead(m *past.Moment) string {
 }
 
 // momentsNear are the other moments, the nearest in the order first.
-func (d *Desk) momentsNear(m *past.Moment) (rows []TimelineRow) {
-	at, all := d.Past.Place(m.ID), d.Past.All()
+func (d *Desk) momentsNear(m *past.Moment) (rows []atlas.Happened) {
+	all := d.Past.All()
 	for i := range all {
-		if i != at {
-			rows = append(rows, d.timelineRow(&all[i]))
-		}
+		rows = append(rows, d.momentRow(&all[i]))
 	}
-	far := func(r TimelineRow) int { return max(r.At-at, at-r.At) }
-	slices.SortStableFunc(rows, func(a, b TimelineRow) int { return cmp.Compare(far(a), far(b)) })
-	return rows
+	return atlas.Nearest(rows, d.Past.Place(m.ID))
 }
 
 func (d *Desk) momentCredit() string {

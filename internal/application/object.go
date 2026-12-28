@@ -2,10 +2,9 @@ package application
 
 import (
 	"slices"
-	"strings"
-	"unicode/utf8"
 
 	"remarkablepro-common/application/atlas"
+	"remarkablepro-common/application/credits"
 
 	"chronarium/internal/domain/collection"
 )
@@ -30,7 +29,7 @@ func (t objectTopic) Heading() string {
 	case PickObject:
 		return "Pick an object"
 	}
-	return cutTo(t.object().Name, headLetters)
+	return atlas.Shortened(t.object().Name, headLetters)
 }
 
 func (t objectTopic) Credits() string {
@@ -40,7 +39,8 @@ func (t objectTopic) Credits() string {
 	case PickObject:
 		return "Names and dates: each museum's record. Each photograph is credited on its object's page."
 	}
-	return objectCredit(t.object())
+	o := t.object()
+	return credits.Object{Words: o.Words, Page: o.Page, Museum: o.Museum, Record: o.Record, Picture: o.Picture}.Credit()
 }
 
 func (t objectTopic) Enter() { t.page.Collection.View = Families }
@@ -80,9 +80,9 @@ func (t objectTopic) Called() string {
 	case SideBySide:
 		var names []string
 		for _, o := range t.compared() {
-			names = append(names, cutTo(o.Name, markLetters))
+			names = append(names, atlas.Shortened(o.Name, markLetters))
 		}
-		return "Compared: " + inARow(names)
+		return "Compared: " + atlas.InARow(names)
 	case PickObject:
 		return "Pick an object to compare"
 	}
@@ -95,7 +95,7 @@ func (t objectTopic) Matter() (atlas.Thing, bool) {
 		return atlas.Thing{}, false
 	}
 	o := t.object()
-	return atlas.Thing{Key: "object/" + o.ID, Name: cutTo(o.Name, headLetters), Sort: "Object"}, true
+	return atlas.Thing{Key: "object/" + o.ID, Name: atlas.Shortened(o.Name, headLetters), Sort: "Object"}, true
 }
 
 // object is the one showing.
@@ -110,35 +110,6 @@ const (
 	markLetters  = 20 // of each of those side by side in the name of a bookmark
 )
 
-// goesOn says that words go on.
-const goesOn = "\u2026"
-
-// cutTo is words where so many letters hold them, else as many whole ones as do with a
-// sign that they go on.
-func cutTo(words string, most int) string {
-	if utf8.RuneCountInString(words) <= most {
-		return words
-	}
-	short := ""
-	for _, w := range strings.Fields(words) {
-		longer := strings.TrimSpace(short + " " + w)
-		if utf8.RuneCountInString(longer) >= most {
-			break
-		}
-		short = longer
-	}
-	return strings.TrimRight(short, ",;:") + goesOn
-}
-
-// inARow are names as a sentence has them.
-func inARow(names []string) string {
-	last := len(names) - 1
-	if last < 1 {
-		return strings.Join(names, "")
-	}
-	return strings.Join(names[:last], ", ") + " and " + names[last]
-}
-
 // What an object's lines say where its record has no date or no museum.
 const (
 	noDateKnown   = "date " + NotKnown
@@ -151,7 +122,7 @@ func madeAndHeld(o *collection.Object, most int) string {
 	if o.Notice != "" {
 		line = o.Notice + ". " + line
 	}
-	return cutTo(line, most)
+	return atlas.Shortened(line, most)
 }
 
 // objectEntries are the objects as Find has them: by the words of their names, by whoever made
@@ -167,7 +138,7 @@ func (d *Desk) objectEntries() (all []atlas.Findable[Page]) {
 			}
 		}
 		all = append(all, atlas.Findable[Page]{
-			Name: cutTo(o.Name, headLetters), Under: madeAndHeld(o, underLetters),
+			Name: atlas.Shortened(o.Name, headLetters), Under: madeAndHeld(o, underLetters),
 			Also: slices.DeleteFunc(also, func(s string) bool { return s == "" }),
 			Page: Page{Subject: Collection, Collection: CollectionAt{View: OneObject, Object: o.ID}},
 		})
@@ -194,7 +165,7 @@ func (d *Desk) TheObject() ObjectPage {
 	if o.Words != nil {
 		page.Words = o.Words.Sentences
 	}
-	if cutTo(o.Name, headLetters) != o.Name { // the head has no room for all of it
+	if atlas.Shortened(o.Name, headLetters) != o.Name { // the head has no room for all of it
 		page.Rows = append(page.Rows, atlas.Plain("Name", o.Name))
 	}
 	for _, r := range []atlas.Row{
