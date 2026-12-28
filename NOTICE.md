@@ -59,6 +59,12 @@ US Naval Observatory's pages on approximate solar coordinates and sidereal time,
 in the United States. The pull of gravity on each world is from NASA's planetary fact sheets, a work
 of the United States government in the public domain there.
 
+The formula of the Allan deviation, the series to try it with and the values it is held to are from
+NIST Special Publication 1065. The record of UTC(NIST) is from [NIST's archives](https://www.nist.gov/pml/time-and-frequency-division/time-services/utc-utc-nist-correlation),
+a point every 10 days. Both are works of the United States government, in the public domain there.
+The leap seconds are from the [list of the IERS](https://data.iana.org/time-zones/tzdb/leap-seconds.list),
+which is in the public domain.
+
 ## Drawings of mechanisms
 
 The files of `geometry` are drawn for Chronarium. Its escapements are set out as told in F. J.

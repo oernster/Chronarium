@@ -42,10 +42,10 @@ wonders how a clock works, who made it and how time came to be measured.
 - **People:** 40 makers and thinkers with 14 institutions.
 - **Principles:** 35, from the shadow of a stick to the second as it is defined now, with a chart
   of how well 17 clocks have kept time.
-- **Laboratory:** seven experiments. A pendulum on the Earth, the Moon or Mars, longitude from a
+- **Laboratory:** nine experiments. A pendulum on the Earth, the Moon or Mars, longitude from a
   clock at sea, a quartz crystal counted down to one beat a second, a train of gears, a pendulum
-  rod as it warms, what height and speed do to a clock, then sun time and star time for a date
-  and a longitude you set.
+  rod as it warms, what height and speed do to a clock, sun time and star time for a date and a
+  longitude you set, how steady a clock is, then any second in UTC, TAI, TT and GPS time.
 - **Object of the day** on the front page.
 - **Find** any of them by name, accents or not.
 - **Notes by hand** about any one object, mechanism, moment, person or principle.

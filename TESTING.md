@@ -46,7 +46,7 @@ passed.
 ## What each suite proves
 
 `internal/domain`: the laboratory's results agree with reference values worked out apart from the
-app, with sun time and star time against tables of the US Naval Observatory; a century, a family and a kind find their objects; the parts of a mechanism are
+app, with sun time and star time against tables of the US Naval Observatory and the steadiness of a clock against the values NIST prints; a century, a family and a kind find their objects; the parts of a mechanism are
 at every stage; a moment and a life stand where their dates put them.
 
 `internal/application`: every page's words for every subject; the object of the day, each of them

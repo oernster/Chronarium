@@ -80,7 +80,7 @@ Out of scope (decided, not deferred):
 - The mock-ups at the root, one per layout (`LAYOUT` and `PORTRAIT`): `-FRONT`, `-COLLECTION`,
   `-FAMILY`, `-KIND`, `-OBJECTS`, `-CHOOSE`, `-OBJECT`, `-COMPARE`, `-MECHANISMS`, `-MECHANISM`,
   `-TIMELINE`, `-MOMENT`, `-PEOPLE`, `-PERSON`, `-PRINCIPLES`, `-PRINCIPLE`, `-ACCURACY`,
-  `-LABORATORY`, `-PENDULUM`, `-LONGITUDE`, `-QUARTZ`, `-GEARS`, each ending `-MOCKUP.svg`
+  `-LABORATORY`, `-PENDULUM`, `-LONGITUDE`, `-QUARTZ`, `-GEARS`, `-STEADINESS`, `-TIME-SCALES`, each ending `-MOCKUP.svg`
 
 ## 2. Overall description
 
@@ -141,7 +141,7 @@ The counts are those of the research. What the app ships is counted again when i
 |---|---|---|---|
 | A-1 | Photographs of brass and enamel read well on the panel | The user, on the tablet | The first build shown on the tablet |
 | A-2 | Stages of a mechanism are clear as still drawings, one tap apart | The user, on the tablet | The first build shown on the tablet |
-| A-3 | Leap seconds end on 20 May 2027 as the 28th General Conference decided | The IERS list, read when the data are made | Before 1.2.0 |
+| A-3 | No leap second comes before 28 June 2027, where the list built in ends | The IERS list; from that day the page says "not known" | A new list, read when the data are made again |
 
 ## 3. Requirements
 
@@ -527,6 +527,8 @@ Acceptance: 23:59:60 on 31 December 2016 is accepted and is one second before mi
 | FR-081 | `application`: `TestTheRelativity`; `domain/laboratory`: `TestRelativity`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
 | FR-082 | `application`: `TestADayIsOneOfItsMonth`, `TestTheSky`; `domain/laboratory`: `TestTheStars`, `TestTheSundial`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
 | FR-083 | `application`: `TestKeepingAndFindingACountry`, `TestTappingWhereTheyWereMade`, `TestTheWayBackToTheMaps`, `TestWhatIsNotOnTheMap`, `TestWhatStandsBehindTheMaps`, `TestWhereTheyWereMade`; `ui/app`: `TestAnObjectLeadsBackToTheMaps`, `TestWhereOpens`; `tests/fit`: `TestWhereTheyWereMadeFits` |
+| FR-084 | `application`: `TestTheAveragingTimesOfEach`, `TestTheMadeSeries`, `TestTheSteadinessOfARecord`, `TestTheTrack`; `domain/laboratory`: `TestAMissingPointJoinsNothing`, `TestARecord`, `TestMadeClocks`, `TestTheAveragingTimes`, `TestThePublishedDeviations`; `ui/app`: `TestSteadinessAndTimeAreSet`; `tests/fit`: `TestEverySeriesFits`, `TestLaboratoryFits` |
+| FR-085 | `application`: `TestAnInstantIsSet`, `TestEveryLeapSecond`, `TestNow`, `TestTheLimitsOfAnInstant`, `TestTheScalesAtALeapSecond`, `TestWhatIsNotKnown`; `domain/laboratory`: `TestALeapSecond`, `TestWhereTheListEnds`; `ui/app`: `TestSteadinessAndTimeAreSet`; `tests/fit`: `TestEveryInstantFits` |
 | NFR-SPEED-001 | From a tap to the frame handed to AppLoad takes at most 2 seconds on every page; the panel's own redraw is not counted | A timing run on the tablet |
 | NFR-START-001 | A page shows within 5 seconds of launch | Stopwatch on the tablet |
 | NFR-ACCURATE-001 | Every built-in value equals its source's, digit for digit, unit conversions aside | Making the data again, which must give the same files |
@@ -582,7 +584,8 @@ The app's own code is GPL-3.0. Each source keeps its own terms, which NOTICE.md 
 | Wikidata | CC0 1.0 | Dates and places of people |
 | NIST and the former National Bureau of Standards | Works of the United States government | Sentences, figures and photographs |
 | BIPM's web site | CC BY 4.0 | The definition of the second |
-| IERS list of leap seconds | Public domain | Phase 3 |
+| NIST's archives of UTC(NIST) against UTC | Works of the United States government | The record whose steadiness is worked out, a point every 10 days |
+| IERS list of leap seconds | Public domain | How far TAI is ahead of UTC |
 | Britten's handbook of 1896 | Out of copyright | How to set out an escapement |
 | Natural Earth | Public domain | The outlines of the map, through reMarkablePro-common; Crimea is drawn as part of Ukraine |
 
@@ -689,6 +692,8 @@ None.
 | FR-081 | `application`: `TestTheRelativity`; `domain/laboratory`: `TestRelativity`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
 | FR-082 | `application`: `TestADayIsOneOfItsMonth`, `TestTheSky`; `domain/laboratory`: `TestTheStars`, `TestTheSundial`; `ui/app`: `TestTheLatestAreSet`; `tests/fit`: `TestLaboratoryFits` |
 | FR-083 | `application`: `TestKeepingAndFindingACountry`, `TestTappingWhereTheyWereMade`, `TestTheWayBackToTheMaps`, `TestWhatIsNotOnTheMap`, `TestWhatStandsBehindTheMaps`, `TestWhereTheyWereMade`; `ui/app`: `TestAnObjectLeadsBackToTheMaps`, `TestWhereOpens`; `tests/fit`: `TestWhereTheyWereMadeFits` |
+| FR-084 | `application`: `TestTheAveragingTimesOfEach`, `TestTheMadeSeries`, `TestTheSteadinessOfARecord`, `TestTheTrack`; `domain/laboratory`: `TestAMissingPointJoinsNothing`, `TestARecord`, `TestMadeClocks`, `TestTheAveragingTimes`, `TestThePublishedDeviations`; `ui/app`: `TestSteadinessAndTimeAreSet`; `tests/fit`: `TestEverySeriesFits`, `TestLaboratoryFits` |
+| FR-085 | `application`: `TestAnInstantIsSet`, `TestEveryLeapSecond`, `TestNow`, `TestTheLimitsOfAnInstant`, `TestTheScalesAtALeapSecond`, `TestWhatIsNotKnown`; `domain/laboratory`: `TestALeapSecond`, `TestWhereTheListEnds`; `ui/app`: `TestSteadinessAndTimeAreSet`; `tests/fit`: `TestEveryInstantFits` |
 | NFR-SPEED-001 | `tests/speed`, run on the tablet |
 | NFR-START-001 | by hand on the tablet |
 | NFR-ACCURATE-001 | `cmd/packchronarium` against the sources themselves |

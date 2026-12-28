@@ -31,7 +31,8 @@ internal/domain/
   people                    the people, when they lived; the institutions
   principles                the principles by group; the clocks of the accuracy chart
   laboratory                the experiments as formulas: the pendulum, longitude, the quartz crystal, gears, a
-                            rod in the warm, relativity, the time by the sun and the stars
+                            rod in the warm, relativity, the time by the sun and the stars, how steady
+                            a clock is, the time scales with their leap seconds
 internal/application        what the app does: Desk (the page of each subject and every word
                             it shows) over the shared desk; files for each subject
 internal/infrastructure/
