@@ -77,10 +77,7 @@ Out of scope (decided, not deferred):
 - InkFromage: REQUIREMENTS.md, the nearest app in shape
 - WildFolio: REQUIREMENTS.md (notebook), InkMatter: REQUIREMENTS.md (figures worked by the app)
 - InkBoard: REQUIREMENTS.md, FR-030 and FR-043 (turning), NFR-COLOUR-002 (colours)
-- The mock-ups at the root, one per layout (`LAYOUT` and `PORTRAIT`): `-FRONT`, `-COLLECTION`,
-  `-FAMILY`, `-KIND`, `-OBJECTS`, `-CHOOSE`, `-OBJECT`, `-COMPARE`, `-MECHANISMS`, `-MECHANISM`,
-  `-TIMELINE`, `-MOMENT`, `-PEOPLE`, `-PERSON`, `-PRINCIPLES`, `-PRINCIPLE`, `-ACCURACY`,
-  `-LABORATORY`, `-PENDULUM`, `-LONGITUDE`, `-QUARTZ`, `-GEARS`, `-STEADINESS`, `-TIME-SCALES`, each ending `-MOCKUP.svg`
+- The approved screens, one per layout: the golden images in `cmd/screenshot/testdata`
 
 ## 2. Overall description
 
