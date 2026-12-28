@@ -30,7 +30,7 @@ Won't this time:
 
 - Newer data by download: newer data comes with a new version of the app.
 - A list of what was read lately: Bookmarks serve that.
-- Links to InkEpoch or InkCosmos: neither has to be there.
+- Links to InkCosmos or InkEpoch: neither has to be there.
 
 Out of scope (decided, not deferred):
 
@@ -83,8 +83,8 @@ Out of scope (decided, not deferred):
 
 ### 2.1 Product perspective
 
-A tenth AppLoad application beside InkBoard, Inkquirer, CurioVault, InkEpoch, WildFolio,
-InkCosmos, InkMatter, InkGem and InkFromage, sharing their code through the
+A tenth AppLoad application beside CurioVault, InkBoard, InkCosmos, InkEpoch, InkFromage,
+InkGem, InkMatter, Inkquirer and WildFolio, sharing their code through the
 `reMarkablePro-common` module.
 
 ### 2.2 User classes
