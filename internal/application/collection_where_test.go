@@ -15,9 +15,9 @@ import (
 	"chronarium/internal/domain/collection"
 )
 
-var whereRooms = WhereRooms{World: image.Pt(1300, 486), Europe: image.Pt(1300, 610)}
+var whereRooms = atlas.MadeRooms{World: image.Pt(1300, 486), Near: image.Pt(1300, 610)}
 
-func (d desk) theWhere() WherePage { return d.TheWhere(whereRooms) }
+func (d desk) theWhere() atlas.MadePage { return d.TheWhere(whereRooms) }
 
 // FR-083: each number is that counted one by one; a country has it on one of the maps alone; the
 // words say how many of the objects are on them.
@@ -42,8 +42,8 @@ func TestWhereTheyWereMade(t *testing.T) {
 		d.SeeLandAt(i)
 		code := d.Page().Collection.Land
 		same(t, code+"'s number", r.Count, atlas.Count(made[code]))
-		same(t, code+" is on both maps", page.World.Chart.Counts[code] == made[code] && page.Europe.Chart.Counts[code] == made[code], true)
-		same(t, code+" has its number once", (page.World.Numbered.Counts[code] > 0) != (page.Europe.Numbered.Counts[code] > 0), true)
+		same(t, code+" is on both maps", page.World.Chart.Counts[code] == made[code] && page.Near.Chart.Counts[code] == made[code], true)
+		same(t, code+" has its number once", (page.World.Numbered.Counts[code] > 0) != (page.Near.Numbered.Counts[code] > 0), true)
 		same(t, "the most first", made[code] <= before, true)
 		before = made[code]
 		own := d.theWhere()
@@ -54,9 +54,9 @@ func TestWhereTheyWereMade(t *testing.T) {
 			same(t, o.Name, d.Collection.Objects.All()[o.At].Country, code)
 		}
 	}
-	same(t, "France is on the map of Europe", page.Europe.Numbered.Counts["FR"], made["FR"])
+	same(t, "France is on the map of Europe", page.Near.Numbered.Counts["FR"], made["FR"])
 	same(t, "Japan is on that of the world", page.World.Numbered.Counts["JP"], made["JP"])
-	same(t, "Europe on the world", page.Part, atlas.MapPart{NorthWest: page.Europe.Chart.Place(0, 0), SouthEast: page.Europe.Chart.Place(1300, 610)})
+	same(t, "Europe on the world", page.Part, atlas.MapPart{NorthWest: page.Near.Chart.Place(0, 0), SouthEast: page.Near.Chart.Place(1300, 610)})
 }
 
 // FR-083: what has no country is in a list of its own, which says what its record has; one whose
@@ -81,9 +81,9 @@ func TestWhatIsNotOnTheMap(t *testing.T) {
 	same(t, "some of them have a place", placed > 0, true)
 	bare := holding(nil, nil, collection.Object{ID: "a", Name: "A"}, collection.Object{ID: "b", Name: "B", Notice: "Replica", Country: "FR"})
 	bare.SeeWhere(true)
-	same(t, "one with no date", bare.TheWhere(whereRooms).Rows[0], WhereRow{At: 0, Name: "A", Under: "date not known"})
+	same(t, "one with no date", bare.TheWhere(whereRooms).Rows[0], atlas.MadeRow{At: 0, Name: "A", Under: "date not known"})
 	bare.SeeLandAt(0)
-	same(t, "one that is no original", bare.TheWhere(whereRooms).Rows[0], WhereRow{At: 1, Name: "B", Under: "Replica. date not known"})
+	same(t, "one that is no original", bare.TheWhere(whereRooms).Rows[0], atlas.MadeRow{At: 1, Name: "B", Under: "Replica. date not known"})
 }
 
 // FR-083: a tap on a country shows what was made there; one on the sea and one on a country
@@ -93,13 +93,13 @@ func TestTappingWhereTheyWereMade(t *testing.T) {
 	d := opened()
 	d.SeeWhere(false)
 	on := d.theWhere()
-	tap := func(at geography.Place, of WhereMap) string {
+	tap := func(at geography.Place, of atlas.MadeMap) string {
 		x, y := of.Chart.Pixel(at)
 		d.TapWhere(image.Pt(int(x), int(y)), of)
 		return d.Page().Collection.Land
 	}
 	paris, tokyo, brazil, sea := geography.Place{Lon: 2.3, Lat: 47}, geography.Place{Lon: 138, Lat: 36}, geography.Place{Lon: -50, Lat: -10}, geography.Place{Lon: -40, Lat: 0}
-	same(t, "France", tap(paris, on.Europe), "FR")
+	same(t, "France", tap(paris, on.Near), "FR")
 	same(t, "Japan", tap(tokyo, on.World), "JP")
 	same(t, "Brazil", tap(brazil, on.World), "JP")
 	same(t, "the sea", tap(sea, on.World), "JP")

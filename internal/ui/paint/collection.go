@@ -29,7 +29,7 @@ const (
 	ChooseMuseum
 	ToWhere        // the maps of where they were made: 0 with the countries listed, 1 with what is on none
 	CollectionLand // the country in place At of that list
-	CollectionMap  // a map: TheWorld or TheEurope
+	CollectionMap  // a map: atlas.TheWorld or atlas.TheNear
 	CollectionMade // an object of the list beside the maps, by its place among all of them
 )
 

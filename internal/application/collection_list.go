@@ -65,7 +65,7 @@ func (d *Desk) inWords(a Among, c Choice) string {
 	case OfNoKind:
 		return "the family " + d.Collection.Families.One(a.ID).Name + ", kind not recorded"
 	case MadeIn:
-		return d.madeInWords(a.ID)
+		return d.made().In(a.ID)
 	case EveryObject:
 		return ""
 	}

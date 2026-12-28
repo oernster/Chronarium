@@ -52,10 +52,6 @@ var (
 	Cooled = shared.Cyan
 )
 
-// Tints fill a country on a map by how many of the objects were made there, the fewest first; the
-// last is of one with none. Words are those of the map's key.
-var Tints = shared.Tints{{Least: 1, Col: shared.Yellow, Words: "1"}, {Least: 2, Col: shared.Orange, Words: "2 to 9"}, {Least: 10, Col: shared.Red, Words: "10 or more"}, {Col: White, Words: "none"}}
-
 // Error is the bar of what a clock gains or loses in a day.
 var Error = shared.Orange
 

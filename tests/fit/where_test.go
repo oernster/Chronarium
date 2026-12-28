@@ -5,7 +5,6 @@ import (
 
 	"remarkablepro-common/ui/atlas"
 
-	"chronarium/internal/application"
 	"chronarium/internal/ui/paint"
 )
 
@@ -14,8 +13,7 @@ import (
 // of its pages, once.
 func TestWhereTheyWereMadeFits(t *testing.T) {
 	over(t, func(r rig) {
-		at := r.p.Geometry().Collection.Where
-		rooms := application.WhereRooms{World: at.World.Size(), Europe: at.Europe.Size()}
+		rooms := r.p.Geometry().Collection.Where.Rooms()
 		list := func(what string) (rows int) {
 			of := r.TheWhere(rooms)
 			for _, row := range of.Rows {

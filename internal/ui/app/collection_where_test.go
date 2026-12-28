@@ -12,7 +12,7 @@ import (
 	"chronarium/testkit"
 )
 
-func (p drawn) Where(h worded.Head, of application.WherePage, page int) atlas.Drawn {
+func (p drawn) Where(h worded.Head, of worded.MadePage, page int) atlas.Drawn {
 	return p.Said(p.Painter.Where(h, of, page), "where: %s, page %d", of.Title, page)
 }
 
@@ -40,9 +40,9 @@ func TestWhereOpens(t *testing.T) {
 	r.Sees("collection: ")
 	r.Does(paint.ToWhere, 0)
 	r.Sees("where: Countries: 17, page 0")
-	r.Does(paint.CollectionMap, paint.TheWorld) // in its middle lies Africa, where nothing was made
+	r.Does(paint.CollectionMap, atlas.TheWorld) // in its middle lies Africa, where nothing was made
 	r.Sees("where: Countries: 17, page 0")
-	r.Does(paint.CollectionMap, paint.TheEurope) // in its middle lies Hungary
+	r.Does(paint.CollectionMap, atlas.TheNear) // in its middle lies Hungary
 	r.Sees("where: Countries: 17, page 0")
 }
 

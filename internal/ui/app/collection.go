@@ -17,7 +17,7 @@ type collectionPainter interface {
 	Kind(h worded.Head, of application.KindPage, says string) atlas.Drawn
 	Objects(h worded.Head, of application.ObjectsPage, page int) atlas.Drawn
 	ChooseObjects(h worded.Head, of application.ChoosePage, page int) atlas.Drawn
-	Where(h worded.Head, of application.WherePage, page int) atlas.Drawn
+	Where(h worded.Head, of worded.MadePage, page int) atlas.Drawn
 }
 
 func (a *pages) collection(p Painter, says string) atlas.Drawn {
@@ -38,9 +38,8 @@ func (a *pages) collection(p Painter, says string) atlas.Drawn {
 }
 
 // whereMade is the page of where the objects were made with its maps as large as a painter's.
-func (a *pages) whereMade(p Painter) application.WherePage {
-	at := p.Geometry().Collection.Where
-	return a.desk.TheWhere(application.WhereRooms{World: at.World.Size(), Europe: at.Europe.Size()})
+func (a *pages) whereMade(p Painter) worded.MadePage {
+	return a.desk.TheWhere(p.Geometry().Collection.Where.Rooms())
 }
 
 // collectionTap answers a tap on one of them. A choice leaves its page as it is; everything else
@@ -74,8 +73,8 @@ func (a *pages) collectionTap(p Painter, s atlas.Spot, at image.Point) {
 		a.desk.SeeMadeAt(s.At)
 	case paint.CollectionMap:
 		on := a.whereMade(p).World
-		if s.At == paint.TheEurope {
-			on = a.whereMade(p).Europe
+		if s.At == atlas.TheNear {
+			on = a.whereMade(p).Near
 		}
 		a.desk.TapWhere(at.Sub(s.Box.Min), on)
 	}
