@@ -34,21 +34,34 @@ func (p *Painter) Laboratory(h worded.Head, of application.LaboratoryPage) atlas
 		s.Spot(at.Box, SeeExperiment, int(c.View))
 	}
 	at := p.g.Laboratory.Told
-	s.Label(of.Count, image.Pt(at.X, at.TitleY), at.Room, countPx, canvas.SansBold, canvas.Start)
+	s.Shrunk(of.Count, image.Pt(at.X, at.TitleY), at.Room, canvas.SansBold, canvas.Start, countPx, atlas.SmallPx)
 	s.Para(of.Told, image.Pt(at.X, at.TitleY+under), at.Room, told, toldPx, toldStep)
 	return s.Finish(h)
+}
+
+// smallTall is the least height of a card's drawing with room for the larger parts.
+const smallTall = 250
+
+// fits is one of two sizes: for a card with room and for a low one.
+func fits[T any](r image.Rectangle, tall, low T) T {
+	if r.Dy() < smallTall {
+		return low
+	}
+	return tall
 }
 
 // experimentSmall draws what an experiment is of on its card.
 func (s *sheet) experimentSmall(v application.LaboratoryView, r image.Rectangle, of application.LaboratoryPage) {
 	switch v {
 	case application.Pendulum:
-		const hangs, less, bob = 30, 90, 32
+		hangs, bob := fits(r, 30, 12), fits(r, 32.0, 22)
+		less := fits(r, 90, 72)
 		s.pendulum(swinging{hang: labPoint{float64(r.Min.X) + float64(r.Dx())/2, float64(r.Min.Y + hangs)}, long: float64(r.Dy() - less), swing: float64(of.Swing), bob: bob})
 	case application.Longitude:
 		s.longitudeSmall(r, of.Latitude)
 	case application.Quartz:
-		const over, under, aside, line = 6, 22, 4, 5
+		const over, aside, line = 6, 4, 5
+		under := fits(r, 22, 12)
 		each := r.Dy() / len(theme.Signals)
 		for i, hue := range theme.Signals {
 			lane := image.Rect(r.Min.X+aside, r.Min.Y+each*i+over, r.Max.X-aside, r.Min.Y+each*(i+1)+over-under)
@@ -66,6 +79,10 @@ func (s *sheet) experimentSmall(v application.LaboratoryView, r image.Rectangle,
 		y := float64(r.Min.Y+r.Max.Y) / 2
 		s.dial(labPoint{float64(r.Min.X) + float64(r.Dx())/apart, y}, round, hand{hours: 12, col: theme.DialHands[0]})
 		s.dial(labPoint{float64(r.Max.X) - float64(r.Dx())/apart, y}, round, hand{hours: after, col: theme.DialHands[2]})
+	case application.Steadiness:
+		s.steadinessSmall(r)
+	case application.TimeScales:
+		s.scalesSmall(r, of.Clocks)
 	}
 }
 
@@ -90,15 +107,18 @@ func (s *sheet) longitudeSmall(r image.Rectangle, latitude int) {
 // warmedSmall draws two pendulums, the warmer one longer.
 func (s *sheet) warmedSmall(r image.Rectangle) {
 	const (
-		cold, warm, hangs  = .3, .7, 30
-		long, grown        = .72, .28 // of the height left to the rod
-		level, on, off, by = 3, 12, 10, 44
+		cold, warm, hangs = .3, .7, 30
+		long, grown       = .72, .28 // of the height left to the rod
+		level, on, off    = 3, 12, 10
+		under             = 22
 	)
-	room := float64(r.Dy() - hangs - 2*hungBob - by/2)
+	bob := fits(r, hungBob, 27)
+	by := bob + 2
+	room := float64(r.Dy() - hangs - 2*bob - under)
 	one, more := int(long*room), int(grown*room)
 	a, b := image.Pt(r.Min.X+int(cold*float64(r.Dx())), r.Min.Y+hangs), image.Pt(r.Min.X+int(warm*float64(r.Dx())), r.Min.Y+hangs)
-	s.hung(a, one, 0, "", false)
-	s.hung(b, one, more, "", true)
+	s.hung(hanging{at: a, bob: bob}, one, 0, "", false)
+	s.hung(hanging{at: b, bob: bob}, one, more, "", true)
 	y := float64(a.Y + one)
 	s.Dashed([]labPoint{{float64(a.X + by), y}, {float64(b.X - by), y}}, level, atlas.Dashes{On: on, Off: off}, theme.Black)
 }
@@ -106,14 +126,15 @@ func (s *sheet) warmedSmall(r image.Rectangle) {
 // heightSmall draws a clock at the foot of a mountain and one at its top.
 func (s *sheet) heightSmall(r image.Rectangle) {
 	const (
-		up, high, round, gap = 20, 96, 44, 46
-		from, top, aside     = .3, .66, 60
-		half, shore          = 30, 5
+		from, top, over = .3, .66, 2
+		shore, aside    = 5, 16
 	)
+	round, up, half := fits(r, 44.0, 34), fits(r, 20, 10), fits(r, 30.0, 40)
+	gap, high := round+over, fits(r, 96, 76)
 	x, w := float64(r.Min.X), float64(r.Dx())
 	sea, peak := float64(r.Max.Y-up), float64(r.Min.Y+high)
 	s.hill(x+w*from, x+w, sea, x+w*top, peak, half)
 	s.Line(x, sea, x+w, sea, shore, theme.Black)
-	s.clockFace(labPoint{x + aside, sea - gap}, round, theme.White)
+	s.clockFace(labPoint{x + round + aside, sea - gap}, round, theme.White)
 	s.clockFace(labPoint{x + w*top, peak - gap}, round, theme.Chosen)
 }

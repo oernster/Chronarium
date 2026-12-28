@@ -29,6 +29,7 @@ func TestWhatIsBuiltIn(t *testing.T) {
 		"families": {len(all.Collection.Families.All()), 13}, "kinds": {len(all.Collection.Kinds.All()), 60}, "objects": {len(all.Collection.Objects.All()), 200},
 		"mechanisms": {len(all.Mechanisms.All()), 20}, "moments": {len(all.Past.All()), 100}, "people": {len(all.People.People.All()), 35},
 		"institutions": {len(all.People.Institutions.All()), 10}, "principles": {len(all.Principles.All()), 30}, "clocks": {len(all.Principles.Clocks), 17},
+		"points of the record": {len(all.Readings.Record.Nanoseconds), 439}, "leap seconds": {len(all.Readings.Leaps.Leaps()), 27},
 	} {
 		if c.got < c.want {
 			t.Errorf("%d %s, under %d", c.got, what, c.want)
@@ -69,6 +70,9 @@ func TestBadDataIsRefused(t *testing.T) {
 		for _, f := range []string{FamiliesFile, KindsFile, ObjectsFile, MechanismsFile, MomentsFile, PeopleFile, InstitutionsFile, PrinciplesFile, ClocksFile} {
 			in[f] = &fstest.MapFile{Data: []byte("[]")}
 		}
+		for _, f := range []string{RecordFile, LeapsFile} {
+			in[f] = &fstest.MapFile{Data: []byte("{}")}
+		}
 		in[name] = &fstest.MapFile{Data: []byte(body)}
 		return in
 	}
@@ -88,7 +92,9 @@ func TestBadDataIsRefused(t *testing.T) {
 		"no files": {}, "no data": folder(ObjectsFile, "{"), "a family": folder(KindsFile, `[{"ID": "a", "Family": "b"}]`), "a kind with nothing to show": bare, "an object apart from its kind": apart, "a country that is on no map": abroad,
 		"a sort of event": folder(MomentsFile, `[{"ID": "a", "Region": "Europe", "How": "dreamt"}]`), "a kind": folder(PrinciplesFile, `[{"ID": "a", "Kinds": ["b"]}]`),
 		"an experiment": folder(PrinciplesFile, `[{"ID": "a", "Experiment": "b"}]`), "a job": folder(MechanismsFile, `[{"ID": "a", "Job": 9}]`),
-		"no drawing": folder(MechanismsFile, `[{"ID": "a", "Drawn": "a book"}]`), "no such stage": stage,
+		"a record with no time between its points": folder(RecordFile, `{"Nanoseconds": [1]}`), "two leap seconds at once": folder(LeapsFile, `{"Steps": [{"From": {"Year": 1972, "Month": 1, "Day": 1}, "Ahead": 10}, {"From": {"Year": 1973, "Month": 1, "Day": 1}, "Ahead": 12}], "Ends": {"Year": 1974, "Month": 1, "Day": 1}}`),
+		"a list that ends before its steps": folder(LeapsFile, `{"Steps": [{"From": {"Year": 1972, "Month": 1, "Day": 1}, "Ahead": 10}], "Ends": {"Year": 1971, "Month": 1, "Day": 1}}`),
+		"no drawing":                        folder(MechanismsFile, `[{"ID": "a", "Drawn": "a book"}]`), "no such stage": stage,
 	} {
 		if _, err := Read(in); !errors.Is(err, ErrData) {
 			t.Errorf("%s: answered %v", what, err)

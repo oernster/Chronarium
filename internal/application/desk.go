@@ -10,6 +10,7 @@ import (
 	"remarkablepro-common/domain/countries"
 
 	"chronarium/internal/domain/collection"
+	"chronarium/internal/domain/laboratory"
 	"chronarium/internal/domain/mechanisms"
 	"chronarium/internal/domain/past"
 	"chronarium/internal/domain/people"
@@ -24,6 +25,7 @@ type Sources struct {
 	People     *people.All
 	Principles *principles.List
 	Outlines   *countries.Outlines
+	Readings   laboratory.Readings
 }
 
 // Desk is what is showing. Only the run loop uses it.

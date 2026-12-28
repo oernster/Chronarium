@@ -25,6 +25,14 @@ const (
 	HourKnob
 	MinuteKnob
 	EastKnob
+	AverageKnob
+	InstantDay // the first of those of an instant
+	InstantMonth
+	InstantYear
+	InstantHour
+	InstantMinute
+	InstantSecond
+	InstantLeap // from one leap second to the next
 	TeethKnob
 )
 
@@ -65,7 +73,7 @@ func speeds() (out ladder) {
 	return append(out, rung{SpeedLimits.Most, near})
 }
 
-// The steps of each knob, a wheel's teeth last.
+// The steps of each knob, a wheel's teeth last. Those of an instant go by the calendar instead.
 var knobSteps = [...]struct {
 	limits Limits
 	ladder ladder
@@ -88,6 +96,7 @@ var knobSteps = [...]struct {
 	HourKnob:     {HourLimits, ladder{{23, 1}}},
 	MinuteKnob:   {MinuteLimits, ladder{{55, 5}}},
 	EastKnob:     {EastLimits, ladder{{20, 1}, {180, 5}}},
+	AverageKnob:  {AverageLimits, ladder{{AverageLimits.Most, 1}}},
 	TeethKnob:    {TeethLimits, ladder{{24, 1}, {60, 2}, {120, 4}}},
 }
 
@@ -130,15 +139,21 @@ func (at *LaboratoryAt) knob(k Knob) *int {
 		return &at.Sky.Minute
 	case EastKnob:
 		return &at.Sky.East
+	case AverageKnob:
+		return &at.Steady.Average
 	}
 	return &at.Gears.Teeth[k-TeethKnob]
 }
 
-// limits are those of a knob as the rest is set: a day is one of its month.
+// limits are those of a knob as the rest is set: a day is one of its month, an averaging time one of its
+// series.
 func (at LaboratoryAt) limits(k Knob) Limits {
 	of := knobSteps[min(k, TeethKnob)].limits
-	if k == DayKnob {
+	switch k {
+	case DayKnob:
 		of.Most = at.Sky.days()
+	case AverageKnob:
+		of.Most = averages[at.Steady.Series]
 	}
 	return of
 }
@@ -146,6 +161,10 @@ func (at LaboratoryAt) limits(k Knob) Limits {
 // Change moves a setting by one step, up or down; one at its limit stays there (FR-072). In a
 // month that is too short for the day it is the last there.
 func (d *Desk) Change(k Knob, way int) {
+	if k >= InstantDay && k <= InstantLeap {
+		d.changeInstant(k, way)
+		return
+	}
 	at := &d.page.Laboratory
 	v := at.knob(k)
 	*v = at.limits(k).Within(knobSteps[min(k, TeethKnob)].ladder.after(*v, way))

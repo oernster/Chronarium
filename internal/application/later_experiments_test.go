@@ -162,6 +162,13 @@ func TestSettingsThatCannotBe(t *testing.T) {
 		"no such month":          func(at *LaboratoryAt) { at.Sky.Month = 13 },
 		"no such hour":           func(at *LaboratoryAt) { at.Sky.Hour = 24 },
 		"no such minute":         func(at *LaboratoryAt) { at.Sky.Minute = 60 },
+		"no such series":         func(at *LaboratoryAt) { at.Steady.Series = 4 },
+		"a series under 0":       func(at *LaboratoryAt) { at.Steady.Series = -1 },
+		"too long a time":        func(at *LaboratoryAt) { at.Steady = SteadySet{Series: Steady, Average: 6} },
+		"30 February 2016":       func(at *LaboratoryAt) { at.Time.Month, at.Time.Day = 2, 30 },
+		"a year past the chart":  func(at *LaboratoryAt) { at.Time.Year = 2050 },
+		"no such instant month":  func(at *LaboratoryAt) { at.Time.Month = 0 },
+		"no such second":         func(at *LaboratoryAt) { at.Time.Second = 86_401 },
 		"too far west":           func(at *LaboratoryAt) { at.Sky.East = -181 },
 	} {
 		at := good

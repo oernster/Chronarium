@@ -99,7 +99,7 @@ type PrinciplePage struct {
 }
 
 // tries are the buttons to the experiments.
-var tries = map[LaboratoryView]string{Pendulum: "Try the pendulum", Longitude: "Try longitude", Quartz: "Try the quartz divider", Gears: "Try the gears", Temperature: "Try a warm clock", Relativity: "Try height and speed", Sky: "Try sun and stars"}
+var tries = map[LaboratoryView]string{Pendulum: "Try the pendulum", Longitude: "Try longitude", Quartz: "Try the quartz divider", Gears: "Try the gears", Temperature: "Try a warm clock", Relativity: "Try height and speed", Sky: "Try sun and stars", Steadiness: "Try steadiness", TimeScales: "Try the time scales"}
 
 // ThePrinciple is that page.
 func (d *Desk) ThePrinciple() PrinciplePage {

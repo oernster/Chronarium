@@ -26,7 +26,9 @@ const (
 	HalveTo    // so many halvings
 	ShareArbor // 0 for one arbor, 1 for two
 	ResetExperiment
-	ChooseRod // a material by its number
+	ChooseRod    // a material by its number
+	ChooseSeries // a clock by its number
+	SetNow
 )
 
 type labPoint = [2]float64
@@ -123,6 +125,9 @@ func (s *sheet) grounds(of application.Grounds, at layout.LabGrounds) {
 	head("Formula", at.X, at.TitleY, at.Room)
 	x, y := at.X, at.TitleY+under
 	for _, f := range of.Formulas {
+		if x > at.X && x+s.WidthOf(f, at.Px, canvas.Sans) > at.X+at.Room {
+			x, y = at.X, y+at.Px+more
+		}
 		end := s.Label(f, image.Pt(x, y), at.X+at.Room-x, at.Px, canvas.Sans, canvas.Start)
 		if at.Along {
 			x = end + apart
@@ -133,8 +138,10 @@ func (s *sheet) grounds(of application.Grounds, at layout.LabGrounds) {
 	if at.Along {
 		y += at.Px + more
 	}
-	y = s.Para(of.Letters, image.Pt(at.X, y), at.Room, all, px, step) + more
-	s.labFoot(of.Letters, y-more-step, at.Foot)
+	if of.Letters != "" {
+		y = s.Para(of.Letters, image.Pt(at.X, y), at.Room, all, px, step) + more
+		s.labFoot(of.Letters, y-more-step, at.Foot)
+	}
 	if of.Granted == "" {
 		return
 	}

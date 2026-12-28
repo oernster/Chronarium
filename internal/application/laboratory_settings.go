@@ -39,6 +39,15 @@ type RelativitySet struct{ Metres, Speed int }
 // to be. It is never the place of the tablet.
 type SkySet struct{ Year, Month, Day, Hour, Minute, East int }
 
+// SteadySet is the series that is looked at and which of its averaging times, 1 for the shortest.
+type SteadySet struct {
+	Series  SteadySeries
+	Average int
+}
+
+// TimeSet is an instant of UTC: a day with a second of it, counted from 0.
+type TimeSet struct{ Year, Month, Day, Second int }
+
 // LaboratoryAt is where the reader is among the experiments, with the settings of each.
 type LaboratoryAt struct {
 	View       LaboratoryView
@@ -49,6 +58,8 @@ type LaboratoryAt struct {
 	Heat       HeatSet
 	Relativity RelativitySet
 	Sky        SkySet
+	Steady     SteadySet
+	Time       TimeSet
 }
 
 // Limits are the least and the most a setting may be.
@@ -79,6 +90,10 @@ var (
 	HourLimits     = Limits{0, 23}
 	MinuteLimits   = Limits{0, 55}
 	EastLimits     = Limits{-180, 180}
+	AverageLimits  = Limits{1, slices.Max(averages[:])}
+	// The years of an instant start before the list of leap seconds does and go on past its end.
+	InstantYears   = Limits{1970, 2049}
+	InstantSeconds = Limits{0, int(laboratory.Day)} // the last of them a leap second
 )
 
 func (s PendulumSet) holds() bool {
@@ -105,6 +120,14 @@ func (s SkySet) holds() bool {
 	return YearLimits.Has(s.Year) && MonthLimits.Has(s.Month) && Limits{DayLimits.Least, s.days()}.Has(s.Day) && HourLimits.Has(s.Hour) && MinuteLimits.Has(s.Minute) && EastLimits.Has(s.East)
 }
 
+func (s SteadySet) holds() bool {
+	return s.Series >= 0 && s.Series < steadySeries && Limits{AverageLimits.Least, averages[s.Series]}.Has(s.Average)
+}
+
+func (s TimeSet) holds() bool {
+	return InstantYears.Has(s.Year) && MonthLimits.Has(s.Month) && Limits{DayLimits.Least, daysIn(s.Year, s.Month)}.Has(s.Day) && InstantSeconds.Has(s.Second)
+}
+
 // mended is at with the first settings in the place of a set that does not hold.
 func (at LaboratoryAt) mended() LaboratoryAt {
 	if !at.Pendulum.holds() {
@@ -128,6 +151,12 @@ func (at LaboratoryAt) mended() LaboratoryAt {
 	if !at.Sky.holds() {
 		at.Sky = firstSettings.Sky
 	}
+	if !at.Steady.holds() {
+		at.Steady = firstSettings.Steady
+	}
+	if !at.Time.holds() {
+		at.Time = firstSettings.Time
+	}
 	return at
 }
 
@@ -140,6 +169,8 @@ var firstSettings = LaboratoryAt{
 	Heat:       HeatSet{Rod: laboratory.Steel, Warmer: 10, Centimetres: 100},
 	Relativity: RelativitySet{Metres: 1000, Speed: satellite},
 	Sky:        SkySet{Year: 2024, Month: 11, Day: 3, Hour: 12}, // when a sundial is about as far ahead as it gets
+	Steady:     SteadySet{Series: Recorded, Average: 6},
+	Time:       TimeSet{Year: 2016, Month: 12, Day: 31, Second: int(laboratory.Day)}, // the last leap second there has been
 }
 
 // with is at gone to the page from is on with the settings of that experiment alone (FR-009). A
@@ -161,6 +192,10 @@ func (at LaboratoryAt) with(from LaboratoryAt) LaboratoryAt {
 		at.Relativity = cmp.Or(from.Relativity, at.Relativity)
 	case Sky:
 		at.Sky = cmp.Or(from.Sky, at.Sky)
+	case Steadiness:
+		at.Steady = cmp.Or(from.Steady, at.Steady)
+	case TimeScales:
+		at.Time = cmp.Or(from.Time, at.Time)
 	}
 	return at
 }

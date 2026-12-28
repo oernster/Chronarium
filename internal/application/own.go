@@ -1,6 +1,13 @@
 package application
 
-import "remarkablepro-common/domain/dates"
+import (
+	"time"
 
-// Own is what the atlas asks of the tablet itself. Today is the day by its clock.
-type Own struct{ Today func() dates.Date }
+	"remarkablepro-common/domain/dates"
+)
+
+// Own is what the atlas asks of the tablet itself: the day and the instant by its clock.
+type Own struct {
+	Today func() dates.Date
+	Now   func() time.Time
+}

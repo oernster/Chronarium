@@ -17,6 +17,7 @@ import (
 	"remarkablepro-common/infrastructure/photographs"
 
 	"chronarium/internal/domain/collection"
+	"chronarium/internal/domain/laboratory"
 	"chronarium/internal/domain/mechanisms"
 	"chronarium/internal/domain/past"
 	"chronarium/internal/domain/people"
@@ -35,6 +36,8 @@ const (
 	InstitutionsFile = "institutions.json"
 	PrinciplesFile   = "principles.json"
 	ClocksFile       = "clocks.json"
+	RecordFile       = "utc-nist.json"
+	LeapsFile        = "leap-seconds.json"
 	Geometry         = "geometry"
 	Photographs      = "photographs"
 
@@ -49,7 +52,7 @@ var files embed.FS
 var ErrData = errors.New("not the data of Chronarium")
 
 // Experiments are the IDs of those of the laboratory, in the order they are listed.
-var Experiments = []string{"pendulum", "longitude", "quartz", "gears", "temperature", "relativity", "sky"}
+var Experiments = []string{"pendulum", "longitude", "quartz", "gears", "temperature", "relativity", "sky", "steadiness", "time-scales"}
 
 // All is everything built in but the photographs.
 type All struct {
@@ -59,6 +62,7 @@ type All struct {
 	People     *people.All
 	Principles *principles.List
 	Outlines   *countries.Outlines
+	Readings   laboratory.Readings
 }
 
 // Load reads what is built in. A failure is a build defect, since the files are part of the
@@ -74,18 +78,19 @@ func Load() (All, error) {
 // Read reads the data in a folder. Whatever names another thing has to name one that is there.
 func Read(in fs.FS) (All, error) {
 	var (
-		fs []collection.Family
-		ks []collection.Kind
-		os []collection.Object
-		ws []mechanisms.Mechanism
-		ms []past.Moment
-		ps []people.Person
-		is []people.Institution
-		rs []principles.Principle
-		cs []principles.Clock
+		fs  []collection.Family
+		ks  []collection.Kind
+		os  []collection.Object
+		ws  []mechanisms.Mechanism
+		ms  []past.Moment
+		ps  []people.Person
+		is  []people.Institution
+		rs  []principles.Principle
+		cs  []principles.Clock
+		lab laboratory.Readings
 	)
 	if err := errors.Join(read(in, FamiliesFile, &fs), read(in, KindsFile, &ks), read(in, ObjectsFile, &os), read(in, MechanismsFile, &ws), read(in, MomentsFile, &ms),
-		read(in, PeopleFile, &ps), read(in, InstitutionsFile, &is), read(in, PrinciplesFile, &rs), read(in, ClocksFile, &cs)); err != nil {
+		read(in, PeopleFile, &ps), read(in, InstitutionsFile, &is), read(in, PrinciplesFile, &rs), read(in, ClocksFile, &cs), read(in, RecordFile, &lab.Record), read(in, LeapsFile, &lab.Leaps)); err != nil {
 		return All{}, err
 	}
 	drawings := map[string]*mechanisms.Drawing{}
@@ -103,7 +108,7 @@ func Read(in fs.FS) (All, error) {
 	if err != nil {
 		return All{}, err
 	}
-	all := All{Collection: collection.New(fs, ks, os), Mechanisms: mechanisms.New(ws, drawings), Past: past.New(ms), People: people.New(ps, is), Principles: principles.New(rs, cs), Outlines: lands}
+	all := All{Collection: collection.New(fs, ks, os), Mechanisms: mechanisms.New(ws, drawings), Past: past.New(ms), People: people.New(ps, is), Principles: principles.New(rs, cs), Outlines: lands, Readings: lab}
 	return all, all.check()
 }
 

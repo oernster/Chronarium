@@ -43,7 +43,7 @@ func TestNoneBesideAnExperiment(t *testing.T) {
 	same(t, "the page", d.Page().Laboratory.View, Pendulum)
 }
 
-// FR-070: the subject opens on a list of the seven experiments with a line for each. Each opens by
+// FR-070: the subject opens on a list of the nine experiments with a line for each. Each opens by
 // its card, which another experiment's buttons do too.
 func TestTheListOfExperiments(t *testing.T) {
 	t.Parallel()
@@ -56,15 +56,15 @@ func TestTheListOfExperiments(t *testing.T) {
 		d.SeeExperiment(c.View)
 		same(t, "a page leads to it", d.Inner(), true)
 	}
-	same(t, "the cards", strings.Join(said, " "), "Pendulum How long does a swing there and back take? Longitude How far wrong can a clock put a ship? Quartz divider How does a quick crystal give one pulse a second? Gears How do wheels change speed, direction and force? Temperature How much does a warm clock lose? Relativity What do height and speed do to a clock? Sun and stars How far is a sundial from a clock?")
-	same(t, "how many", of.Count, "7 experiments")
-	same(t, "the small drawings", fmt.Sprint(of.Swing, of.Latitude, len(of.Train.Wheels)), "30 50 4")
+	same(t, "the cards", strings.Join(said, " "), "Pendulum How long does a swing there and back take? Longitude How far wrong can a clock put a ship? Quartz divider How does a quick crystal give one pulse a second? Gears How do wheels change speed, direction and force? Temperature How much does a warm clock lose? Relativity What do height and speed do to a clock? Sun and stars How far is a sundial from a clock? Steadiness How evenly does a clock run? Time scales What do UTC, TAI, TT and GPS show?")
+	same(t, "how many", of.Count, "9 experiments")
+	same(t, "the small drawings", fmt.Sprint(of.Swing, of.Latitude, len(of.Train.Wheels), of.Clocks), "30 50 4 [{UTC [23:59:59 23:59:60 00:00:00]} {TAI [00:00:35 00:00:36 00:00:37]}]")
 	d.First()
 	same(t, "back on the list", d.Head().Title, "Laboratory")
 }
 
 // FR-071: each page is headed as worked out and names its sources; each says its formula, what
-// the letters are and what is taken for granted.
+// the letters are and what is taken for granted. The scales have no letters but n.
 func TestWhatAnExperimentStandsOn(t *testing.T) {
 	t.Parallel()
 	for v, c := range map[LaboratoryView]struct {
@@ -77,6 +77,8 @@ func TestWhatAnExperimentStandsOn(t *testing.T) {
 		Gears:       {"Gears", "F. J. Britten, 1896", func(d desk) Grounds { return d.TheGears().Grounds }},
 		Temperature: {"Temperature", "expansion of rods: Wikipedia", func(d desk) Grounds { return d.TheTemperature().Grounds }},
 		Sky:         {"Sun time and star time", "US Naval Observatory", func(d desk) Grounds { return d.TheSky().Grounds }},
+		Steadiness:  {"How steady a clock is", "NIST", func(d desk) Grounds { return d.TheSteadiness().Grounds }},
+		TimeScales:  {"Time scales", "IERS", func(d desk) Grounds { return d.TheTimeScales().Grounds }},
 		Relativity: {"Relativity", "Gravity: the standard value", func(d desk) Grounds {
 			of := d.TheRelativity()
 			g := of.Higher.Grounds
@@ -89,7 +91,7 @@ func TestWhatAnExperimentStandsOn(t *testing.T) {
 		same(t, "its title", h.Title, c.title)
 		same(t, "its kind", h.Kind, "Worked out")
 		same(t, "its credit "+h.Credit, strings.Contains(h.Credit, c.credit), true)
-		same(t, "its grounds", len(g.Formulas) > 0 && g.Letters != "" && g.Granted != "", true)
+		same(t, "its grounds", len(g.Formulas) > 0 && (g.Letters != "" || v == TimeScales) && g.Granted != "", true)
 	}
 }
 
@@ -253,7 +255,7 @@ func TestAStepFromBetweenTwo(t *testing.T) {
 // FR-013: each experiment is found by its name and by another.
 func TestExperimentsAreFound(t *testing.T) {
 	t.Parallel()
-	for typed, v := range map[string]LaboratoryView{"pendulum": Pendulum, "swing of a": Pendulum, "clock and long": Longitude, "crystal div": Quartz, "train of wh": Gears, "temperature": Temperature, "time dil": Relativity, "equation of t": Sky} {
+	for typed, v := range map[string]LaboratoryView{"pendulum": Pendulum, "swing of a": Pendulum, "clock and long": Longitude, "crystal div": Quartz, "train of wh": Gears, "temperature": Temperature, "time dil": Relativity, "equation of t": Sky, "allan dev": Steadiness, "leap second list": TimeScales} {
 		found := false
 		for _, r := range opened().Find(typed).Rows {
 			found = found || r.Name == v.Name() && r.Under == "Laboratory"
@@ -269,6 +271,7 @@ func TestAKeptExperimentsName(t *testing.T) {
 	for v, name := range map[LaboratoryView]string{
 		Pendulum: "Pendulum: 1 m, 30°, Earth", Longitude: "Longitude: +10 in a million, 30 days, 50°", Quartz: "Quartz divider: Step 5", Gears: "Gears: 12, 36, 10, 40 teeth",
 		Temperature: "Temperature: Steel, 10 °C warmer", Relativity: "Relativity: 1000 m, 3874 m/s", Sky: "Sun and stars: 3 November 2024, 12:00, 0°",
+		Steadiness: "Steadiness: UTC(NIST), 500 days", TimeScales: "Time scales: 31 December 2016, 23:59:60",
 	} {
 		d.SeeExperiment(v)
 		d.Keep()
@@ -289,6 +292,7 @@ func TestBehindTheExperiments(t *testing.T) {
 		"9.80665 m/s² for the Earth", "1.62 m/s² for the Moon", "3.73 m/s² for Mars", "6371 km", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/", "F. J. Britten",
 		"Pendulum (mechanics)", "Clock drift", "History of longitude", "Quartz clock", "Gear train",
 		"Thermal expansion", "Gravitational time dilation", "https://aa.usno.navy.mil/faq/GAST", "the app never asks the tablet where it is",
+		"NIST Special Publication 1065", "It ends on 28 June 2027",
 	} {
 		same(t, part, strings.Contains(all, part), true)
 	}

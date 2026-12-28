@@ -95,5 +95,13 @@ func (a All) check() error {
 		c.each(p.ID, mechanism, p.Mechanisms...)
 		c.maybe(p.ID, among(Experiments), p.Experiment)
 	}
+	c.held(RecordFile, "how many days are from one point to the next", len(a.Readings.Record.Nanoseconds) == 0 || a.Readings.Record.Days > 0)
+	for i, s := range a.Readings.Leaps.Steps {
+		if i > 0 {
+			last := a.Readings.Leaps.Steps[i-1]
+			c.held(LeapsFile, fmt.Sprintf("a step to %d s", s.Ahead), s.Ahead == last.Ahead+1 && s.From.After(last.From))
+		}
+		c.held(LeapsFile, "an end after its steps", a.Readings.Leaps.Ends.After(s.From))
+	}
 	return errors.Join(c.wrong...)
 }

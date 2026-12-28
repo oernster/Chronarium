@@ -656,3 +656,8 @@ Whole sentences and figures.
   a few it is from the page of its photograph. One with no single country is on no map.
 - The outlines of the countries are from [Natural Earth](https://www.naturalearthdata.com/)
   5.1.2 at 1:50 million, in the public domain, with Crimea drawn as part of Ukraine.
+- The record in the laboratory of how far UTC(NIST) is from UTC is from
+  [NIST's archives](https://www.nist.gov/pml/time-and-frequency-division/time-services/utc-utc-nist-correlation),
+  in the public domain. It has a point every 10 days.
+- The leap seconds are those of the
+  [list of the IERS](https://data.iana.org/time-zones/tzdb/leap-seconds.list), in the public domain.

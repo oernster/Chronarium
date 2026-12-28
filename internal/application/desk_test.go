@@ -55,7 +55,7 @@ func TestTheSubjects(t *testing.T) {
 		}
 	}
 	first := d.Past.All()[0].Date
-	same(t, "the tiles", strings.Join(said, "; "), fmt.Sprintf("Collection: %d objects, %d kinds; Mechanisms: %d of them, %d stage by stage; Timeline: %d moments from %s; People: %d makers and thinkers; Principles: %d, from shadows to atoms; Laboratory: seven experiments to try",
+	same(t, "the tiles", strings.Join(said, "; "), fmt.Sprintf("Collection: %d objects, %d kinds; Mechanisms: %d of them, %d stage by stage; Timeline: %d moments from %s; People: %d makers and thinkers; Principles: %d, from shadows to atoms; Laboratory: nine experiments to try",
 		len(d.Collection.Objects.All()), len(d.Collection.Kinds.All()), len(d.Mechanisms.All()), drawn, len(d.Past.All()), first, len(d.People.People.All()), len(d.Principles.All())))
 }
 

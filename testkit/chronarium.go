@@ -28,14 +28,19 @@ func Sources() application.Sources { return loaded() }
 var Today = dates.Date{Year: 2026, Month: time.December, Day: 26}
 
 // Own is the tablet's clock, which a test may set.
-type Own struct{ Day dates.Date }
+type Own struct {
+	Day dates.Date
+	At  time.Time
+}
 
 // NewOwn is one on the day of every test.
-func NewOwn() *Own { return &Own{Day: Today} }
+func NewOwn() *Own {
+	return &Own{Day: Today, At: time.Date(Today.Year, Today.Month, Today.Day, 9, 41, 5, 0, time.UTC)}
+}
 
 // Kept is it as the desk is given it.
 func (o *Own) Kept() application.Own {
-	return application.Own{Today: func() dates.Date { return o.Day }}
+	return application.Own{Today: func() dates.Date { return o.Day }, Now: func() time.Time { return o.At }}
 }
 
 // Picture stands for a photograph: a plain grey one, so that a photograph changed or added

@@ -23,4 +23,28 @@ func laboratoryShots(add adds, p *paint.Painter, d *application.Desk) {
 	add("relativity", p.Relativity(d.Head(), d.TheRelativity()))
 	d.SeeExperiment(application.Sky)
 	add("sky", p.Sky(d.Head(), d.TheSky()))
+	d.SeeExperiment(application.Steadiness)
+	add("steadiness", p.Steadiness(d.Head(), d.TheSteadiness()))
+	d.ChooseSeries(application.Steady)
+	add("steadiness-steady", p.Steadiness(d.Head(), d.TheSteadiness()))
+	d.ChooseSeries(application.Growing)
+	add("steadiness-growing", p.Steadiness(d.Head(), d.TheSteadiness()))
+	d.ResetExperiment()
+	d.SeeExperiment(application.TimeScales)
+	add("time-scales", p.TimeScales(d.Head(), d.TheTimeScales()))
+	pastTheList(d)
+	add("time-scales-not-known", p.TimeScales(d.Head(), d.TheTimeScales()))
+	d.ResetExperiment()
+}
+
+// pastTheList goes from the last leap second to noon on 1 January 2028, where the list has ended.
+func pastTheList(d *application.Desk) {
+	for _, step := range []struct {
+		of         application.Knob
+		way, times int
+	}{{application.InstantDay, 1, 1}, {application.InstantYear, 1, 11}, {application.InstantHour, -1, 12}, {application.InstantSecond, 1, 1}} {
+		for range step.times {
+			d.Change(step.of, step.way)
+		}
+	}
 }

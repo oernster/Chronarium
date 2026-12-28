@@ -60,7 +60,7 @@ func bench(t *testing.T, plant ...string) packer {
 	in := t.TempDir()
 	for name, body := range map[string]string{
 		packed.ObjectsFile: list, packed.FamiliesFile: `[{"ID": "spring"}]`, packed.KindsFile: "[]", packed.MechanismsFile: "[]", packed.MomentsFile: "[]",
-		packed.PeopleFile: "[]", packed.InstitutionsFile: "[]", packed.PrinciplesFile: "[]", packed.ClocksFile: "[]",
+		packed.PeopleFile: "[]", packed.InstitutionsFile: "[]", packed.PrinciplesFile: "[]", packed.ClocksFile: "[]", packed.RecordFile: "{}", packed.LeapsFile: "{}",
 	} {
 		if err := os.WriteFile(filepath.Join(in, name), []byte(body), readable); err != nil {
 			t.Fatal(err)

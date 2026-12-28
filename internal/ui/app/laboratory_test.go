@@ -44,14 +44,22 @@ func (p drawn) Sky(h worded.Head, of application.SkyPage) atlas.Drawn {
 	return p.Said(p.Painter.Sky(h, of), "sky: %s %s %s, %s", of.Day.Value, of.Month.Value, of.Year.Value, of.East.Value)
 }
 
+func (p drawn) Steadiness(h worded.Head, of application.SteadinessPage) atlas.Drawn {
+	return p.Said(p.Painter.Steadiness(h, of), "steadiness: %s, %s", of.Series[of.Chosen], of.Over.Value)
+}
+
+func (p drawn) TimeScales(h worded.Head, of application.TimeScalesPage) atlas.Drawn {
+	return p.Said(p.Painter.TimeScales(h, of), "time scales: %s %s", of.Sets[0].Value, of.Table[0].Clocks[1])
+}
+
 // FR-001, FR-008, FR-070: the subject opens from its tile on the list, turns with the tablet and
 // leads to every experiment and back.
 func TestLaboratoryOpens(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 7")
+	r.Sees("laboratory: 9")
 	r.Screen.Turn(t, surface.Landscape)
-	r.Sees("laboratory: 7")
+	r.Sees("laboratory: 9")
 	r.Does(paint.SeeExperiment, int(application.Pendulum))
 	r.Sees("pendulum: 1 m, 30°, Earth, 2 s")
 	r.Does(paint.SeeExperiment, int(application.Longitude))
@@ -66,10 +74,14 @@ func TestLaboratoryOpens(t *testing.T) {
 	r.Sees("relativity: 1000 m, 3874 m/s")
 	r.Does(paint.SeeExperiment, int(application.Sky))
 	r.Sees("sky: 3 November 2024, 0°")
+	r.Does(paint.SeeExperiment, int(application.Steadiness))
+	r.Sees("steadiness: UTC(NIST), 500 days")
+	r.Does(paint.SeeExperiment, int(application.TimeScales))
+	r.Sees("time scales: 31 23:59:60")
 	r.Does(paint.SeeExperiment, int(application.Pendulum))
 	r.Sees("pendulum: 1 m, 30°, Earth, 2 s")
 	r.Does(atlas.Go, atlas.NavFirst)
-	r.Sees("laboratory: 7")
+	r.Sees("laboratory: 9")
 	r.Does(atlas.Go, atlas.NavContents)
 	r.Sees("front")
 }
@@ -79,7 +91,7 @@ func TestLaboratoryOpens(t *testing.T) {
 func TestThePendulumIsSet(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 7")
+	r.Sees("laboratory: 9")
 	r.Does(paint.SeeExperiment, int(application.Pendulum))
 	r.Sees("pendulum: 1 m, 30°, Earth, 2 s")
 	r.Does(paint.StepMore, int(application.LengthKnob))
@@ -99,7 +111,7 @@ func TestThePendulumIsSet(t *testing.T) {
 func TestTheOthersAreSet(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 7")
+	r.Sees("laboratory: 9")
 	r.Does(paint.SeeExperiment, int(application.Quartz))
 	r.Sees("quartz: 5 times of 15")
 	r.Does(paint.HalveTo, 15)
@@ -121,7 +133,7 @@ func TestTheOthersAreSet(t *testing.T) {
 func TestTheLatestAreSet(t *testing.T) {
 	t.Parallel()
 	r := opened(t, application.Laboratory)
-	r.Sees("laboratory: 7")
+	r.Sees("laboratory: 9")
 	r.Does(paint.SeeExperiment, int(application.Temperature))
 	r.Sees("temperature: Steel, 10 °C, 1 m")
 	r.Does(paint.ChooseRod, int(laboratory.FirWood))
@@ -136,4 +148,26 @@ func TestTheLatestAreSet(t *testing.T) {
 	r.Sees("temperature: Fir wood, 15 °C, 1 m")
 	r.Does(paint.SeeExperiment, int(application.Gears))
 	r.Sees("gears: 4 wheels, shared true, 36")
+}
+
+// FR-084, FR-085: a series is chosen by its button; the arrows change the averaging time and the
+// instant; Now sets the present.
+func TestSteadinessAndTimeAreSet(t *testing.T) {
+	t.Parallel()
+	r := opened(t, application.Laboratory)
+	r.Sees("laboratory: 9")
+	r.Does(paint.SeeExperiment, int(application.Steadiness))
+	r.Sees("steadiness: UTC(NIST), 500 days")
+	r.Does(paint.ChooseSeries, int(application.Growing))
+	r.Sees("steadiness: Growing gain, 20 days")
+	r.Does(paint.StepLess, int(application.AverageKnob))
+	r.Sees("steadiness: Growing gain, 10 days")
+	r.Does(paint.SeeExperiment, int(application.TimeScales))
+	r.Sees("time scales: 31 23:59:60")
+	r.Does(paint.StepMore, int(application.InstantSecond))
+	r.Sees("time scales: 1 00:00:00")
+	r.Does(paint.StepLess, int(application.InstantLeap))
+	r.Sees("time scales: 31 23:59:60")
+	r.Does(paint.SetNow, 0)
+	r.Sees("time scales: 26 09:41:05")
 }

@@ -70,6 +70,8 @@ func BenchmarkPages(b *testing.B) {
 		{"longitude", func() { d.SeeExperiment(application.Longitude) }, func(p *paint.Painter) atlas.Drawn { return p.Longitude(d.Head(), d.TheLongitude()) }},
 		{"quartz", func() { d.SeeExperiment(application.Quartz) }, func(p *paint.Painter) atlas.Drawn { return p.Quartz(d.Head(), d.TheQuartz()) }},
 		{"gears", func() { d.SeeExperiment(application.Gears) }, func(p *paint.Painter) atlas.Drawn { return p.Gears(d.Head(), d.TheGears()) }},
+		{"steadiness", func() { d.SeeExperiment(application.Steadiness) }, func(p *paint.Painter) atlas.Drawn { return p.Steadiness(d.Head(), d.TheSteadiness()) }},
+		{"time scales", func() { d.SeeExperiment(application.TimeScales) }, func(p *paint.Painter) atlas.Drawn { return p.TimeScales(d.Head(), d.TheTimeScales()) }},
 		{"gears, all as large as they may be", func() {
 			const far = 100 // more taps than there are steps
 			d.ShareArbor(false)

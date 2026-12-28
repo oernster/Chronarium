@@ -25,6 +25,8 @@ const (
 	Temperature
 	Relativity
 	Sky
+	Steadiness
+	TimeScales
 	laboratoryViews
 )
 
@@ -65,7 +67,18 @@ var experiments = [laboratoryViews]experiment{
 		name: "Sun and stars", title: "Sun time and star time", asks: "How far is a sundial from a clock?", also: []string{"Star time", "Equation of time", "Sidereal time"},
 		credit: "Formulas: US Naval Observatory.",
 	},
+	Steadiness: {
+		name: "Steadiness", title: "How steady a clock is", asks: "How evenly does a clock run?", also: []string{"Allan deviation", "Stability of a clock"},
+		credit: "Record of UTC(NIST), formula and words: NIST.",
+	},
+	TimeScales: {
+		name: "Time scales", title: "Time scales", asks: "What do UTC, TAI, TT and GPS show?", also: []string{"Leap second list", "GPS time", "Converter of time scales"},
+		credit: "List of leap seconds: IERS, public domain. Words: " + credits.Wikipedia + ".",
+	},
 }
+
+// madeHere is the credit of a series that the app makes.
+const madeHere = "Formula and words: NIST. This series is made by the app."
 
 // Name is what the buttons to an experiment call it.
 func (v LaboratoryView) Name() string { return experiments[v].name }
@@ -102,6 +115,9 @@ func (t laboratoryTopic) Basis() string { return worked }
 func (t laboratoryTopic) Credits() string {
 	if t.at() == AllExperiments {
 		return "Drawn for Chronarium. Each experiment's page names the sources of its formula and figures."
+	}
+	if at := t.page.Laboratory; at.View == Steadiness && at.Steady.Series != Recorded {
+		return madeHere
 	}
 	return experiments[t.at()].credit
 }
@@ -140,7 +156,12 @@ func (t laboratoryTopic) Called() string {
 	case Relativity:
 		with = strconv.Itoa(at.Relativity.Metres) + " m, " + strconv.Itoa(at.Relativity.Speed) + " m/s"
 	case Sky:
-		with = at.Sky.date().Format("2 January 2006") + ", " + clockOf(at.Sky.hours())[:len("00:00")] + ", " + withSign(at.Sky.East) + "°"
+		with = at.Sky.date().Format(dayWords) + ", " + clockOf(at.Sky.hours())[:len("00:00")] + ", " + withSign(at.Sky.East) + "°"
+	case Steadiness:
+		with = steadies[at.Steady.Series].name + ", " + t.TheSteadiness().Over.Value
+	case TimeScales:
+		i := t.instant()
+		with = i.Day.Format(dayWords) + ", " + clock(i)
 	}
 	return at.View.Name() + ": " + with
 }
@@ -175,6 +196,8 @@ func (t laboratoryTopic) Behind() (heading string, words []string) {
 		fmt.Sprintf("Gravity is %s for the Earth, the standard value, then %s for the Moon and %s for Mars. These and the radius of the Earth, %s km, are from the %s.",
 			pull(laboratory.Earth), pull(laboratory.Moon), pull(laboratory.Mars), five(float64(laboratory.EarthRadius)/perKilo), factSheets),
 		"The time by the sun and the stars is by the approximate formulas of the " + sunAndStars + ". On twelve dates they agreed with that observatory's own tables within 2 seconds. The place there is the one you set: the app never asks the tablet where it is.",
+		"How steady a clock is goes by the overlapping Allan deviation of NIST Special Publication 1065, https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1065.pdf; the app gives the figures of its tables 30 and 31. The record is what NIST publishes of UTC less UTC(NIST), " + t.Readings.Record.From.Address + ". Every other series is made by the app.",
+		fmt.Sprintf("The time scales go by the %s, %s. It ends on %s; after that day the page says not known until a later Chronarium has a later list.", t.Readings.Leaps.From.Name, t.Readings.Leaps.From.Address, t.Readings.Leaps.Ends.Format(dayWords)),
 		"The teeth of the wheels are set out after F. J. Britten, The Watch and Clock Makers' Handbook, Dictionary and Guide, 1896, which is out of copyright. Everything was read on " + ReadOn + ".",
 	}, credits.Sources(formulasFrom)...)
 }
@@ -187,6 +210,7 @@ type LaboratoryPage struct {
 	// What the small drawings show: the settings of the first start.
 	Swing, Latitude int
 	Train           TrainDrawing
+	Clocks          []ScaleRow // the last leap second on the first two scales
 }
 
 // ExperimentCard is one of them: what it is called and the question it answers.
@@ -202,6 +226,8 @@ func (d *Desk) TheLaboratory() LaboratoryPage {
 	for _, v := range inOrder() {
 		page.Cards = append(page.Cards, ExperimentCard{View: v, Name: v.Name(), Asks: experiments[v].asks})
 	}
+	at := d.on(Page{Laboratory: firstSettings})
+	page.Clocks = at.TheTimeScales().Table[:2]
 	page.Count = strconv.Itoa(len(page.Cards)) + " experiments"
 	return page
 }

@@ -21,6 +21,8 @@ type laboratoryPainter interface {
 	Temperature(h worded.Head, of application.TemperaturePage) atlas.Drawn
 	Relativity(h worded.Head, of application.RelativityPage) atlas.Drawn
 	Sky(h worded.Head, of application.SkyPage) atlas.Drawn
+	Steadiness(h worded.Head, of application.SteadinessPage) atlas.Drawn
+	TimeScales(h worded.Head, of application.TimeScalesPage) atlas.Drawn
 }
 
 // laboratory is the page showing. The desk keeps every setting, so the app keeps nothing of it.
@@ -40,6 +42,10 @@ func (a *pages) laboratory(p Painter, _ string) atlas.Drawn {
 		return p.Relativity(h, a.desk.TheRelativity())
 	case application.Sky:
 		return p.Sky(h, a.desk.TheSky())
+	case application.Steadiness:
+		return p.Steadiness(h, a.desk.TheSteadiness())
+	case application.TimeScales:
+		return p.TimeScales(h, a.desk.TheTimeScales())
 	default:
 		return p.Laboratory(h, a.desk.TheLaboratory())
 	}
@@ -62,6 +68,10 @@ func (a *pages) laboratoryTap(_ Painter, s atlas.Spot, _ image.Point) {
 		a.desk.ShareArbor(s.At == 0)
 	case paint.ChooseRod:
 		a.desk.MakeRod(laboratory.Rod(s.At))
+	case paint.ChooseSeries:
+		a.desk.ChooseSeries(application.SteadySeries(s.At))
+	case paint.SetNow:
+		a.desk.Now()
 	case paint.ResetExperiment:
 		a.desk.ResetExperiment()
 	}

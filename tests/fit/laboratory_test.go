@@ -38,6 +38,7 @@ var experiments = []experiment{
 	{application.Temperature, []application.Knob{application.WarmerKnob, application.RodKnob}, func(r rig) atlas.Drawn { return r.p.Temperature(r.Head(), r.TheTemperature()) }},
 	{application.Relativity, []application.Knob{application.HeightKnob, application.SpeedKnob}, func(r rig) atlas.Drawn { return r.p.Relativity(r.Head(), r.TheRelativity()) }},
 	{application.Sky, []application.Knob{application.DayKnob, application.MonthKnob, application.YearKnob, application.HourKnob, application.MinuteKnob, application.EastKnob}, func(r rig) atlas.Drawn { return r.p.Sky(r.Head(), r.TheSky()) }},
+	{application.Steadiness, []application.Knob{application.AverageKnob}, func(r rig) atlas.Drawn { return r.p.Steadiness(r.Head(), r.TheSteadiness()) }},
 }
 
 // FR-070, FR-071, FR-072: the list fits, as does the page of each experiment with every setting at
@@ -79,6 +80,11 @@ func (r rig) extremes(e experiment, from int, what string) {
 		for rod := range laboratory.Rods {
 			r.MakeRod(rod)
 			r.Fits(what+" of "+rod.String(), e.draw(r))
+		}
+	case application.Steadiness:
+		for s := range application.Growing + 1 {
+			r.ChooseSeries(s)
+			r.Fits(fmt.Sprint(what, " of series ", s), e.draw(r))
 		}
 	default:
 		r.Fits(what, e.draw(r))
@@ -122,6 +128,63 @@ func TestEveryTrainFits(t *testing.T) {
 			for _, one := range []bool{true, false} {
 				r.ShareArbor(one)
 				r.Fits(fmt.Sprintf("the train %+v", r.Page().Laboratory.Gears.Train), r.p.Gears(r.Head(), r.TheGears()))
+			}
+		}
+	})
+}
+
+// FR-084: every series fits at each of its averaging times.
+func TestEverySeriesFits(t *testing.T) {
+	over(t, func(r rig) {
+		r.SeeExperiment(application.Steadiness)
+		for s := range application.Growing + 1 {
+			r.ChooseSeries(s)
+			r.to(application.AverageKnob, -1, 0)
+			for of := r.TheSteadiness(); ; of = r.TheSteadiness() {
+				r.Fits(fmt.Sprintf("series %d over %s", s, of.Over.Value), r.p.Steadiness(r.Head(), of))
+				if !of.Over.More {
+					break
+				}
+				r.Change(application.AverageKnob, 1)
+			}
+		}
+	})
+}
+
+// FR-085: the page of the scales fits in every month of every year, at each leap second and a second
+// either side of it.
+func TestEveryInstantFits(t *testing.T) {
+	const parts = 5
+	parted(t, parts, func(r rig, part int) {
+		fits := func() {
+			r.Fits(fmt.Sprintf("the scales at %+v", r.Page().Laboratory.Time), r.p.TimeScales(r.Head(), r.TheTimeScales()))
+		}
+		r.SeeExperiment(application.TimeScales)
+		r.Change(application.InstantDay, -1) // the 30th
+		r.to(application.InstantYear, -1, 0)
+		r.to(application.InstantMonth, -1, 0)
+		for n := 0; ; n++ {
+			at := r.Page()
+			if n%parts == part {
+				fits()
+			}
+			if r.Change(application.InstantMonth, 1); r.Page() == at {
+				break
+			}
+		}
+		for n := 0; ; n++ {
+			at := r.Page()
+			if r.Change(application.InstantLeap, -1); r.Page() == at {
+				break
+			}
+			if n%parts == part {
+				fits()
+				r.Change(application.InstantSecond, 1)
+				fits()
+				r.Change(application.InstantSecond, -1)
+				r.Change(application.InstantSecond, -1)
+				fits()
+				r.Change(application.InstantSecond, 1)
 			}
 		}
 	})

@@ -55,8 +55,8 @@ func (s *sheet) warmed(of application.TemperaturePage, at layout.TemperaturePlac
 		level, on, off, from = 3, 12, 10, 14
 		under, step, lines   = 50, 42, 4
 	)
-	s.hung(at.Before, at.Long, 0, "Before", false)
-	s.hung(at.After, at.Long, int(of.Share*float64(at.Long)), of.After, of.Hot)
+	s.hung(hanging{at.Before, hungBob}, at.Long, 0, "Before", false)
+	s.hung(hanging{at.After, hungBob}, at.Long, int(of.Share*float64(at.Long)), of.After, of.Hot)
 	y := float64(at.Before.Y + at.Long)
 	s.Dashed([]labPoint{{float64(at.Before.X + aside), y}, {float64(at.After.X - labBob - from + labHead), y}}, level, atlas.Dashes{On: on, Off: off}, theme.Black)
 	x := at.After.X + aside
@@ -68,13 +68,20 @@ func (s *sheet) warmed(of application.TemperaturePage, at layout.TemperaturePlac
 // hungBob is half as wide as the bob of a pendulum at rest.
 const hungBob = 42
 
+// hanging is where a pendulum hangs and how large its weight is.
+type hanging struct {
+	at  image.Point
+	bob int
+}
+
 // hung draws a pendulum at rest with what its rod has grown by; below 0 for what it has lost.
-func (s *sheet) hung(at image.Point, long, grown int, name string, hot bool) {
+func (s *sheet) hung(of hanging, long, grown int, name string, hot bool) {
 	const (
 		up, half, tall, edge = 44, 70, 22, 4
 		rod, more, mark      = 10, 14, 34
-		bob, round           = hungBob, 5
+		round                = 5
 	)
+	at, bob := of.at, float64(of.bob)
 	if name != "" {
 		s.Label(name, image.Pt(at.X, at.Y-up), 2*at.X, atlas.AsidePx, canvas.SansBold, canvas.Middle)
 	}

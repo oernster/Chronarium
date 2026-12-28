@@ -30,6 +30,11 @@ const (
 func (d *Desk) setting(k Knob, label, value string) Setting {
 	v, limits := *d.page.Laboratory.knob(k), d.page.Laboratory.limits(k)
 	s := Setting{Knob: k, Stepper: atlas.Stepper{Label: label, Value: value, Less: v > limits.Least, More: v < limits.Most}}
+	return limited(s)
+}
+
+// limited is a setting with the words for the limit it is at.
+func limited(s Setting) Setting {
 	switch {
 	case !s.Less:
 		s.Limit = theLeast
@@ -53,12 +58,21 @@ type Either struct{ Whole, Brief string }
 // each side of 0 where the scale up has both.
 type Chart struct {
 	Title      string
+	Brief      string // of the title, where there is less room; empty for none
 	Across, Up Scale
 	Curves     []Curve
 	Point      [2]float64
 	Says       string // of the point
+	Upright    bool   // the point has a place across alone, where a line stands
+	Bands      []Band
 
 	Above, Below Either
+}
+
+// Band is a part of the scale across that has nothing to show, with why.
+type Band struct {
+	From, To float64
+	Says     string
 }
 
 // Curve is a line of a chart by the units of its scales. Mine is that of what is set; one alone needs
@@ -67,6 +81,7 @@ type Curve struct {
 	Name   Either
 	At     *Named
 	Mine   bool
+	Dots   bool // each of its points is marked
 	Points [][2]float64
 }
 

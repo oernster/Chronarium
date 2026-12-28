@@ -59,6 +59,7 @@ func TestWhatStaysWithAnotherPage(t *testing.T) {
 		Mechanisms: MechanismsAt{Mechanism: "M"}, Timeline: TimelineAt{Moment: "M"}, People: PeopleAt{Person: "P"}, Principles: PrinciplesAt{Principle: "P"},
 	}
 	other.Laboratory.Gears.Wheels = 2
+	other.Laboratory.Steady, other.Laboratory.Time = SteadySet{Series: Steady, Average: 2}, TimeSet{2000, 1, 1, 0}
 	for v, change := range map[CollectionView]func(*CollectionAt){
 		Families: func(*CollectionAt) {}, OneFamily: func(at *CollectionAt) { at.Family = "F" }, OneKind: func(at *CollectionAt) { at.Kind = "K" }, OneObject: func(at *CollectionAt) { at.Object = "O" },
 		AllObjects: func(at *CollectionAt) { at.Choice.Museums = "M" }, SideBySide: func(at *CollectionAt) { at.Beside, at.Place = [MostBeside]string{"B"}, 1 },
@@ -71,6 +72,7 @@ func TestWhatStaysWithAnotherPage(t *testing.T) {
 	for v, change := range map[LaboratoryView]func(*LaboratoryAt){
 		AllExperiments: func(*LaboratoryAt) {}, Pendulum: func(at *LaboratoryAt) { at.Pendulum = other.Laboratory.Pendulum }, Longitude: func(at *LaboratoryAt) { at.Longitude = other.Laboratory.Longitude },
 		Quartz: func(at *LaboratoryAt) { at.Quartz = other.Laboratory.Quartz }, Gears: func(at *LaboratoryAt) { at.Gears = other.Laboratory.Gears },
+		Steadiness: func(at *LaboratoryAt) { at.Steady = other.Laboratory.Steady }, TimeScales: func(at *LaboratoryAt) { at.Time = other.Laboratory.Time },
 	} {
 		from, want := other.At(Laboratory), mine.At(Laboratory)
 		from.Laboratory.View, want.Laboratory.View = v, v

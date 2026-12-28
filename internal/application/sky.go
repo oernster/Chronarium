@@ -36,8 +36,10 @@ func (s SkySet) date() dates.Date {
 }
 
 // days is how many the month has.
-func (s SkySet) days() int {
-	return dates.Date{Year: s.Year, Month: time.Month(s.Month), Day: 1}.AddMonths(1).AddDays(-1).Day
+func (s SkySet) days() int { return daysIn(s.Year, s.Month) }
+
+func daysIn(year, month int) int {
+	return dates.Date{Year: year, Month: time.Month(month), Day: 1}.AddMonths(1).AddDays(-1).Day
 }
 
 // hours is the universal time that is set.

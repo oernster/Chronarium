@@ -19,6 +19,8 @@ type Laboratory struct {
 	Temperature TemperaturePlaces
 	Relativity  RelativityPlaces
 	Sky         SkyPlaces
+	Steadiness  SteadinessPlaces
+	TimeScales  TimeScalesPlaces
 }
 
 // Experiment is the card of one: its drawing with its name and its question under it, about the
@@ -70,21 +72,23 @@ func (g *Geometry) laboratory() {
 	g.temperature()
 	g.relativity()
 	g.sky()
+	g.steadiness()
+	g.timeScales()
 }
 
 func (g *Geometry) experiments() {
 	const (
 		gap, overStrip       = 20, 110 // the cards reach where other pages have their buttons
-		cells, in, inside    = 8, 24, 12
-		underWide, underTall = 240, 190 // the words under a drawing
-		nameWide, nameTall   = 160, 116 // from the card's foot
-		asksWide, asksTall   = 108, 66
-		aside, down          = 20, 60
+		cells, in, inside    = 10, 24, 12
+		underWide, underTall = 262, 176 // the words under a drawing
+		nameWide, nameTall   = 190, 108 // from the card's foot
+		asksWide, asksTall   = 138, 62
+		aside, down          = 16, 60
 	)
 	x, w := g.Across()
 	across, under, name, asks := 2, underTall, nameTall, asksTall
 	if g.Wide() {
-		across, under, name, asks = 4, underWide, nameWide, asksWide
+		across, under, name, asks = 5, underWide, nameWide, asksWide
 	}
 	boxes := atlas.Grid(image.Rect(x, atlas.PageTop, x+w, g.End()+overStrip), across, cells/across, gap)
 	for _, b := range boxes[:cells-1] {
