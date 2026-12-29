@@ -194,8 +194,8 @@ the Collection and the settings of each experiment stay as they were left.
 Acceptance: set the pendulum to 2 m, go to the front page, open the pendulum: it is still 2 m.
 
 **FR-010 Corner menu** (Must, phase 1)
-Chronarium shall offer in the shared corner menu: About these figures, About, Licence, Close
-Chronarium and Back.
+Chronarium shall offer in the shared corner menu, which opens over the page showing: Back, About these figures, About,
+Licence and Close Chronarium.
 Acceptance: Close returns to the tablet's interface.
 
 **FR-011 Words shown** (Must, phase 1)
