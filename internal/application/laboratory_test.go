@@ -252,7 +252,7 @@ func TestAStepFromBetweenTwo(t *testing.T) {
 	same(t, "over it again", d.Page().Laboratory.Longitude.Rate, 1)
 }
 
-// FR-013: each experiment is found by its name and by another.
+// FR-014: each experiment is found by its name and by another.
 func TestExperimentsAreFound(t *testing.T) {
 	t.Parallel()
 	for typed, v := range map[string]LaboratoryView{"pendulum": Pendulum, "swing of a": Pendulum, "clock and long": Longitude, "crystal div": Quartz, "train of wh": Gears, "temperature": Temperature, "time dil": Relativity, "equation of t": Sky, "allan dev": Steadiness, "leap second list": TimeScales} {

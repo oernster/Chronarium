@@ -223,7 +223,7 @@ func TestWhatMayChangeHasItsDay(t *testing.T) {
 	}
 }
 
-// FR-006, FR-008, FR-009: the arrows go round the moments chosen, round all of them from one that
+// FR-006, FR-009: the arrows go round the moments chosen, round all of them from one that
 // is not among those; a page kept with another choice of lines has none of the first.
 func TestTheArrowsOfAMoment(t *testing.T) {
 	t.Parallel()
@@ -301,7 +301,7 @@ func TestTheNamesOfASource(t *testing.T) {
 	same(t, "an object with no photograph", one.TheMoment().Key+one.TheMoment().Also[0], "The object")
 }
 
-// FR-007: a bookmark of an earlier version, whose names were others, has the sort of event it had.
+// FR-006: a bookmark of an earlier version, whose names were others, has the sort of event it had.
 func TestABookmarkOfAnEarlierVersion(t *testing.T) {
 	t.Parallel()
 	d := opened(Page{Subject: Timeline, Timeline: TimelineAt{How: "made", TimesAt: atlas.TimesAt{ByEvent: true}}})

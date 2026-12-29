@@ -22,7 +22,7 @@ func (r rig) letters(name string, of ...string) {
 	}
 }
 
-// FR-019, FR-026, FR-027: every object's page holds its record, the word for what is no original
+// FR-026, FR-027: every object's page holds its record, the word for what is no original
 // and the first of its words.
 func TestObjectsFit(t *testing.T) {
 	parted(t, objectParts, func(r rig, part int) {

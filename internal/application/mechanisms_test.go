@@ -326,7 +326,7 @@ func TestTheCreditOfAMechanism(t *testing.T) {
 	same(t, "his words alone", strings.HasPrefix(CreditOf(&m), "Drawn for Chronarium. Words: F. J. Britten"), true)
 }
 
-// FR-007, FR-010: Find knows a mechanism by the names of its forms; what stands behind the subject
+// FR-004, FR-014: Find knows a mechanism by the names of its forms; what stands behind the subject
 // names the book each drawing follows.
 func TestFindingAMechanism(t *testing.T) {
 	t.Parallel()

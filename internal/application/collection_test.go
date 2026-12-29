@@ -220,7 +220,7 @@ func TestWhatStandsBehindTheCollection(t *testing.T) {
 	same(t, "an object with no photograph", strings.Contains(last, "Photographs are held of 0 of the objects."), true)
 }
 
-// FR-012: the arrows go round the families and round all the kinds, each once.
+// the arrows go round the families and round all the kinds, each once.
 func TestTheArrowsGoRound(t *testing.T) {
 	t.Parallel()
 	d := opened()
@@ -243,7 +243,7 @@ func TestTheArrowsGoRound(t *testing.T) {
 	same(t, "back and on", d.Page().Collection.Kind, "longcase")
 }
 
-// FR-006, FR-009: from each page the way back goes to the page over it, the list as it was left.
+// FR-009: from each page the way back goes to the page over it, the list as it was left.
 func TestTheWayBack(t *testing.T) {
 	t.Parallel()
 	d := opened()

@@ -102,7 +102,7 @@ func TestAPrincipleThatMayChangeHasItsDay(t *testing.T) {
 	same(t, "the definition and its future", d.Desk.Principles.One("second").Dated && d.Desk.Principles.One("redefinition").Dated, true)
 }
 
-// FR-006, FR-008, FR-014, FR-016: the arrows go round the principles; each is found by its name,
+// FR-006, FR-014, FR-016: the arrows go round the principles; each is found by its name,
 // kept by its title and has notes of its own; so is the chart found.
 func TestGoingAmongThePrinciples(t *testing.T) {
 	t.Parallel()

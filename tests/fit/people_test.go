@@ -13,7 +13,7 @@ import (
 	"chronarium/internal/ui/paint"
 )
 
-// FR-050, FR-019: every page of the list holds its words; it opens at whoever was looked at.
+// FR-050: every page of the list holds its words; it opens at whoever was looked at.
 func TestTheListOfPeopleFits(t *testing.T) {
 	over(t, func(r rig) {
 		r.Show(application.People)
