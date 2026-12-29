@@ -22,7 +22,10 @@ below, which keep their own terms.
 
 Some sentences, with the figures of `clocks.json`, are from the web pages of the National
 Institute of Standards and Technology and the US Naval Observatory: works of the United States
-government, in the public domain there. The app names the page beside what it gave.
+government, in the public domain there. Those of the International Bureau of Weights and Measures
+(BIPM) in `principles.json` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Those
+of F. J. Britten's handbook of 1896 in `mechanisms.json` are out of copyright. The app names the page
+beside what it gave.
 
 ## Objects
 

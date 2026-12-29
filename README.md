@@ -26,7 +26,8 @@ wonders how a clock works, who made it and how time came to be measured.
 
 - An unmodified tablet.
 - Anyone who wants to value, buy or mend a clock.
-- Anyone who needs the exact time: it reads the tablet's clock for the object of the day alone.
+- Anyone who needs the exact time: it reads the tablet's clock for the object of the day
+  and for the button Now on the page of time scales.
 - Anyone who wants handwriting turned into typed text: notes stay as ink.
 
 ## What it does
@@ -53,9 +54,9 @@ wonders how a clock works, who made it and how time came to be measured.
 - **Bookmarks** keep a page to come back to.
 - **Turns with the tablet** between a landscape and a portrait layout.
 
-Every page says what stands behind it: Sources, Measured or Schematic. What no source gives is
-written "not known". The objects are what open collections hold; most come from Western Europe,
-so they do not stand for the whole world. About these figures, in the corner menu, says so and
+Every page says what stands behind it: Sources, Measured, Worked out or Schematic. What no source
+gives is written "not known". The objects are what open collections hold; most come from Western
+Europe, so they do not stand for the whole world. About these figures, in the corner menu, says so and
 gives the sources.
 
 It asks for no account and uses no AI. Nothing leaves the tablet but the
@@ -69,7 +70,7 @@ this page, as Wikipedia asks.
 | Language | Go 1.26, one binary with no C code |
 | Screen | AppLoad's qtfb, through [reMarkablePro-common](https://github.com/oernster/reMarkablePro-common) |
 | Objects and their photographs | the open collections of [The Metropolitan Museum of Art](https://www.metmuseum.org/art/collection), the [Smithsonian](https://www.si.edu/openaccess), the [Rijksmuseum](https://www.rijksmuseum.nl/en), the [J. Paul Getty Museum](https://www.getty.edu/projects/open-content-program/), the [Cleveland Museum of Art](https://www.clevelandart.org/open-access) and the [Walters Art Museum](https://art.thewalters.org); [Wellcome Collection](https://wellcomecollection.org); [Wikimedia Commons](https://commons.wikimedia.org). [SOURCES.md](SOURCES.md) names each maker |
-| Kinds, mechanisms, moments, people and principles | sentences of [Wikipedia](https://en.wikipedia.org), each at a recorded revision; sentences of [NIST](https://www.nist.gov) |
+| Kinds, mechanisms, moments, people and principles | sentences of [Wikipedia](https://en.wikipedia.org), each at a recorded revision; sentences of [NIST](https://www.nist.gov), the [US Naval Observatory](https://aa.usno.navy.mil) and the [BIPM](https://www.bipm.org) |
 | Outlines of countries | [Natural Earth](https://www.naturalearthdata.com), through reMarkablePro-common |
 | Drawings of escapements | set out as F. J. Britten's handbook of 1896 tells |
 | Articles | Wikipedia's MediaWiki API and Wikimedia Commons |
@@ -90,7 +91,7 @@ On Windows, [InkFoundry](https://ernster.dev/InkFoundry/) does it:
 
 Prepare the tablet once with the
 [setup guide](https://github.com/oernster/reMarkablePro-common/blob/main/SETUP.md).
-Then, with Go 1.26 installed:
+Then, with Go 1.26 installed and the computer online:
 
 ```powershell
 git clone https://github.com/oernster/Chronarium.git
@@ -123,6 +124,7 @@ After a reMarkable software update, AppLoad has to be
 
 - [REQUIREMENTS.md](REQUIREMENTS.md): what it does and the test behind each rule
 - [ARCHITECTURE.md](ARCHITECTURE.md): the layers and the decisions
+- [DECISIONS-TRADEOFFS.md](DECISIONS-TRADEOFFS.md): what was chosen, what it costs and why
 - [TESTING.md](TESTING.md): the gate and what each suite proves
 - [DEVELOPMENT.md](DEVELOPMENT.md): working on it from source
 

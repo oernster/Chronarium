@@ -1,7 +1,8 @@
 # Architecture
 
 The requirements live in [REQUIREMENTS.md](REQUIREMENTS.md). The approved screens
-are the golden images in `cmd/screenshot/testdata`, one for each layout.
+are the golden images in `cmd/screenshot/testdata`, one for each layout. What was chosen and what it
+costs is told in plain words in [DECISIONS-TRADEOFFS.md](DECISIONS-TRADEOFFS.md).
 
 ## 1. Invariants
 
@@ -67,8 +68,9 @@ Chronarium does not hold.
 
 ### 3.2 A subject
 
-Each of the six has files of its own name in every layer: `collection`, `mechanisms`, `timeline`,
-`people`, `principles` and `laboratory`. The accuracy chart is a page of the principles; the map of
+Each of the six has files of its own name in `application`, `ui/layout` and `ui/paint`: `collection`,
+`mechanisms`, `timeline`, `people`, `principles` and `laboratory`. Each has a package in the domain, that
+of the timeline being `past`. The accuracy chart is a page of the principles; the map of
 where the objects were made is one of the collection (`collection_where`). What
 joins them is `application/topics.go`, `application/page.go`, `application/see.go` (the ways from
 one subject into another), `layout/layout.go`, `paint/acts.go`, `paint/front.go` and `app/app.go`.
@@ -76,8 +78,9 @@ one subject into another), `layout/layout.go`, `paint/acts.go`, `paint/front.go`
 ### 3.3 A mechanism that moves
 
 `packed/data/geometry` holds each part of a mechanism as outlines, already turned to where it is
-at every stage, with the planes they lie in from back to front. Its y goes up. `paint/works.go`
-puts them on a page and colours each by what it is. Nothing is worked out on the tablet, so what
+at every stage, with the planes they lie in from back to front. Its y goes up. The shared
+`ui/atlas/works.go` puts them on a page, called from `paint/mechanisms_stage.go`; the data name the
+colour of each. Nothing is worked out on the tablet, so what
 a test found of a stage is what the reader sees.
 
 ### 3.4 The loop
