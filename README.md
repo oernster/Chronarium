@@ -60,7 +60,7 @@ gives is written "not known". The objects are what open collections hold; most c
 Europe, so they do not stand for the whole world. About these figures, in the corner menu, says so and
 gives the sources.
 
-It asks for no account and uses no AI. Nothing leaves the tablet but the
+It asks for no account and has no active AI in the software. Nothing leaves the tablet but the
 requests for an article you ask to read. Each names the app, its version and
 this page, as Wikipedia asks.
 
